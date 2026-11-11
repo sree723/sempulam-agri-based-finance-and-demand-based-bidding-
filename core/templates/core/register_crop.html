@@ -10,26 +10,26 @@
     <title>Sempulam | Crop Registration</title>
 
     <link rel="stylesheet"
-          href="{% static 'core/style.css' %}">
+          href="{% static 'core/style.css' %}?v=28">
 </head>
 
 <body>
 
 <div class="form-page">
 
-    <div class="form-container">
+    <div class="form-container form-container-card form-card">
 
         <div class="form-header">
 
-            <div class="form-brand">
-                SEMPULAM
-            </div>
+            <a class="form-brand" href="{% url 'farmer_dashboard' %}">SEMPULAM</a>
+
+            <div class="step-indicator">FARMER - STEP 3 OF 3</div>
 
             <h1>Register Your Crop</h1>
 
             <p>
                 Tell us about the crop you plan to cultivate
-                on your registered land.
+                on your registered land, along with the funding and profit-share terms.
             </p>
 
         </div>
@@ -73,5 +73,6 @@
 
 </div>
 
+    <script src="/static/core/language.js?v=3" defer></script>
 </body>
 </html>

@@ -1,0 +1,18 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buyer registration | Sempulam</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=28">
+</head>
+<body>
+<main class="form-page"><section class="form-container form-card">
+    <header class="form-header"><a class="form-brand" href="{% url 'home' %}">SEMPULAM</a><div class="step-indicator">BUYER ACCOUNT</div><h1>Buy directly from farmers.</h1><p>Create an individual or business account, post what you need, and review farmer offers.</p></header>
+    <p class="dashboard-notice">Sign in with your username and password. Aadhaar is not required. A profile photo is optional. Your contact details are shared with a farmer only after you accept an offer.</p>
+    {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors }}</div>{% endif %}
+    <form method="POST" enctype="multipart/form-data">{% csrf_token %}<div class="form-fields">{{ form.as_p }}</div><button type="submit" class="form-submit">Create buyer account <span>&rarr;</span></button></form>
+    <footer class="form-footer"><p>Already registered? <a href="{% url 'buyer_login' %}">Buyer sign in</a></p><a href="{% url 'home' %}">&larr; Back home</a></footer>
+</section></main>
+<script src="/static/core/language.js?v=3" defer></script>
+</body></html>

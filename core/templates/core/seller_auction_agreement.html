@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop auction sale agreement | Sempulam</title>
+    <style>
+        body{margin:0;padding:28px 14px;background:#f2e9d8;color:#332d28;font-family:Georgia,"Nirmala UI","Latha",serif}
+        .toolbar,.document{max-width:900px;margin:0 auto}.toolbar{display:flex;justify-content:space-between;margin-bottom:14px;font:14px system-ui,sans-serif}.toolbar a{color:#843b37;font-weight:700}
+        .toolbar button{padding:10px 14px;border:0;border-radius:7px;background:#853c38;color:#fff;font-weight:700}
+        .document{padding:clamp(24px,5vw,56px);border:1px solid #d3bea0;background:#fffaf0;box-shadow:0 12px 36px #46372620}
+        .kicker{color:#9c5541;font:750 12px system-ui,sans-serif;letter-spacing:1.4px;text-transform:uppercase}
+        h1{margin:10px 0;color:#523b33;font-size:clamp(30px,5vw,44px)}h2{margin:27px 0 11px;color:#77413a;font-size:22px}
+        .intro,.ref,.fact,.party,.note{font:14px/1.7 system-ui,sans-serif}.intro,.note{color:#6d5d50}
+        .ref,.note{padding:14px 16px;background:#f4ead8}.ref{margin:22px 0;border-left:4px solid #b97a45}
+        .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.fact,.party{padding:14px;border:1px solid #e1d3bd;border-radius:8px;background:#fffdf8}
+        .fact span,.party h3{display:block;margin:0 0 5px;color:#806d5b;font-size:12px;font-weight:750;text-transform:uppercase}
+        .fact strong,.party p{color:#39322c;font-size:15px}.party p{margin:3px 0;font-weight:400}
+        @media(max-width:600px){.grid{grid-template-columns:1fr}.toolbar{gap:12px}}
+        @media print{body{padding:0;background:white}.toolbar{display:none}.document{border:0;box-shadow:none}}
+    </style>
+</head>
+<body>
+<div class="toolbar"><a href="{% url 'seller_auction_room' auction.id %}">← Back to auction room</a><button onclick="window.print()">Print / Save as PDF</button></div>
+<main class="document">
+    <span class="kicker">Sempulam · Seller auction award</span>
+    <h1>Crop sale agreement</h1>
+    <p class="intro">This record confirms the highest valid buyer bid at the close of the seller-hosted crop auction.</p>
+    <div class="ref"><strong>Agreement reference:</strong> SP-AUCTION-{{ auction.id }}<br><strong>Auction awarded:</strong> {{ auction.awarded_at|date:"l, d F Y · g:i A T" }}</div>
+    <h2>Winning terms</h2>
+    <div class="grid">
+        <div class="fact"><span>Crop / variety</span><strong>{{ auction.crop.crop_name }}{% if auction.crop.variety %} · {{ auction.crop.variety }}{% endif %}</strong></div>
+        <div class="fact"><span>Quantity</span><strong>{{ auction.quantity_kg|floatformat:2 }} kg</strong></div>
+        <div class="fact"><span>Winning price</span><strong>INR {{ winner_bid.amount_per_kg|floatformat:2 }} per kg</strong></div>
+        <div class="fact"><span>Total sale value</span><strong>INR {{ total_value|floatformat:2 }}</strong></div>
+        <div class="fact"><span>Auction window</span><strong>{{ auction.bidding_start|date:"d M Y, g:i A" }}–{{ auction.bidding_deadline|date:"d M Y, g:i A" }} IST</strong></div>
+        <div class="fact"><span>Delivery date</span><strong>{{ auction.delivery_date|date:"d F Y" }}</strong></div>
+        <div class="fact"><span>Farm / location</span><strong>{{ auction.crop.land.location }}, {{ auction.crop.land.district }}, {{ auction.crop.land.state }}</strong></div>
+    </div>
+    <h2>Parties</h2>
+    <div class="grid">
+        <section class="party"><h3>Winning buyer</h3><p><strong>{{ buyer.business_name|default:buyer.name }}</strong></p><p>Contact: {{ buyer.name }}</p><p>Phone: {{ buyer.phone }}</p><p>Email: {{ buyer.email }}</p><p>Address: {{ buyer.address|linebreaksbr }}</p></section>
+        <section class="party"><h3>Farmer / crop owner</h3><p><strong>{{ auction.seller_farmer.name }}</strong></p><p>Phone: {{ auction.seller_farmer.phone }}</p><p>Email: {{ auction.seller_farmer.email }}</p><p>Address: {{ auction.seller_farmer.address|linebreaksbr }}</p></section>
+        {% if auction.seller_investor %}<section class="party"><h3>Investor partner</h3><p><strong>{{ auction.seller_investor.name }}</strong></p><p>Phone: {{ auction.seller_investor.phone }}</p><p>Email: {{ auction.seller_investor.email }}</p><p>Address: {{ auction.seller_investor.address|linebreaksbr }}</p></section>{% endif %}
+    </div>
+    <p class="note">Sempulam records the auction result and winning bid. The buyer and seller should coordinate payment, weighing, transport, and handover directly.</p>
+</main>
+<script src="/static/core/language.js?v=3" defer></script>
+</body>
+</html>

@@ -1,75 +1,30 @@
 {% load static %}
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Investor Registration | Sempulam</title>
-
-    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+    <title>Investor registration | Sempulam</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=28">
 </head>
-
 <body>
-
-<div class="form-page">
-
-    <div class="form-container">
-
-        <div class="form-header">
-
-            <div class="form-brand">
-                SEMPULAM
-            </div>
-
-            <div class="step-indicator">
-                INVESTOR REGISTRATION
-            </div>
-
-            <h1>Join as an Investor</h1>
-
-            <p>
-                Create your Sempulam investor profile and
-                discover agricultural opportunities.
-            </p>
-
-        </div>
-
-
-        <form method="POST">
-
+<main class="form-page">
+    <section class="form-container form-card">
+        <header class="form-header">
+            <a class="form-brand" href="{% url 'home' %}">SEMPULAM</a>
+            <div class="step-indicator">INVESTOR - CREATE PROFILE</div>
+            <h1>Invest in what's next.</h1>
+            <p>Create your investor profile to discover crop opportunities and connect directly with farmers.</p>
+        </header>
+        {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors }}</div>{% endif %}
+        <form method="POST" enctype="multipart/form-data">
             {% csrf_token %}
-
-            <div class="form-fields">
-
-                {{ form.as_p }}
-
-            </div>
-
-
-            <button type="submit" class="form-submit">
-                Create Investor Profile
-            </button>
-
+            <div class="form-fields">{{ form.as_p }}</div>
+            <button type="submit" class="form-submit">Create investor account <span>&rarr;</span></button>
         </form>
-
-
-        <div class="form-footer">
-
-            <p>
-                Already have an investor account?
-                <a href="{% url 'investor_login' %}">
-                    Login here
-                </a>
-            </p>
-
-        </div>
-
-    </div>
-
-</div>
-
+        <footer class="form-footer"><p>Already have an account? <a href="{% url 'investor_login' %}">Investor sign in</a></p><a href="{% url 'home' %}">&larr; Back to Sempulam</a></footer>
+    </section>
+</main>
+    <script src="/static/core/language.js?v=3" defer></script>
 </body>
 </html>

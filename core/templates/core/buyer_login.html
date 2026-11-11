@@ -1,0 +1,17 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buyer sign in | Sempulam</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=28">
+</head>
+<body>
+<main class="auth-page"><section class="auth-card">
+    <a class="auth-logo" href="{% url 'home' %}">SEMPULAM</a><span class="step-indicator">BUYER ACCOUNT</span><h1>Buyer sign in</h1><p class="auth-subtitle">Open your purchase requests and review farmer offers.</p>
+    {% if error %}<div class="login-error">{{ error }}</div>{% endif %}
+    <form method="POST">{% csrf_token %}<div class="form-group"><label for="username">Username</label><input id="username" name="username" autocomplete="username" required></div><div class="form-group"><label for="password">Password</label><input id="password" type="password" name="password" autocomplete="current-password" required></div><button class="auth-btn" type="submit">Sign in</button></form>
+    <p class="register-link">New buyer? <a href="{% url 'buyer_register' %}">Create an account</a></p><p class="register-link"><a href="{% url 'home' %}">Back home</a></p>
+</section></main>
+<script src="/static/core/language.js?v=3" defer></script>
+</body></html>

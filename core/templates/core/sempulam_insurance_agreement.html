@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Sempulam Crop Insurance Agreement Form</title>
+    <style>
+        body { font: 16px/1.55 Arial, sans-serif; color: #20332b; max-width: 850px; margin: 36px auto; padding: 0 24px; }
+        h1, h2 { color: #205b42; }
+        h1 { border-bottom: 2px solid #205b42; padding-bottom: 12px; }
+        .notice { padding: 14px; background: #fff4d8; border: 1px solid #e6ca79; }
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+        .field { border-bottom: 1px solid #9aa99f; padding: 8px 0; }
+        .signatures { margin-top: 55px; display: grid; grid-template-columns: 1fr 1fr; gap: 60px; }
+        .signatures div { border-top: 1px solid #54655b; padding-top: 10px; }
+        @media print { body { margin: 12mm auto; } }
+    </style>
+</head>
+<body>
+    <h1>Sempulam Crop Insurance Agreement Form</h1>
+    <p><strong>Plan:</strong> {{ application.plan_name }} · <strong>Application:</strong> {{ application.id }} · <strong>Date:</strong> {{ application.created_at|date:"d M Y" }}</p>
+    <p class="notice"><strong>Agreement draft:</strong> This generated form records the proposed plan and land details for review. It is not an issued policy and does not itself activate insurance cover. The insurer, final premium, insured amount, covered events, exclusions, claim deadlines, assessment method, and payout limits must be confirmed in the finalized agreement before any cover can begin.</p>
+
+    <h2>1. Farmer and insured land</h2>
+    <div class="row">
+        <div class="field"><strong>Farmer:</strong> {{ farmer.name }}</div>
+        <div class="field"><strong>Phone:</strong> {{ farmer.phone }}</div>
+        <div class="field"><strong>Email:</strong> {{ farmer.email }}</div>
+        <div class="field"><strong>Farm location:</strong> {{ land.location }}, {{ land.district }}, {{ land.state }}</div>
+        <div class="field"><strong>Land arrangement:</strong> {{ land.get_tenure_type_display }}</div>
+        <div class="field"><strong>Total registered land:</strong> {{ land.area_acres }} acres</div>
+        <div class="field"><strong>Crop area proposed for cover:</strong> {{ application.crop.cultivation_area }} acres</div>
+        <div class="field"><strong>Crop / variety:</strong> {{ application.crop.crop_name }}{% if application.crop.variety %} / {{ application.crop.variety }}{% endif %}</div>
+        <div class="field"><strong>Expected harvest:</strong> {{ application.crop.expected_harvest_date|date:"d M Y" }}</div>
+    </div>
+
+    <h2>2. Proposed plan and premium</h2>
+    <p>The proposed Sempulam plan requests an assessment of loss on the farmer's identified crop and registered land. Its intended distinction is to record and assess eligible damage at the individual land level, including land-specific incidents, subject to verification and the final plan rules.</p>
+    <div class="row">
+        <div class="field"><strong>Proposed premium:</strong> INR {{ application.proposed_premium }} (provisional)</div>
+        <div class="field"><strong>Final premium:</strong> To be confirmed after crop and land assessment</div>
+        <div class="field"><strong>Insured amount / payout limit:</strong> To be stated in the finalized agreement</div>
+        <div class="field"><strong>Coverage period:</strong> To be stated in the finalized agreement</div>
+    </div>
+
+    <h2>3. Individual land assessment and claims</h2>
+    <ol>
+        <li>The farmer reports damage promptly and identifies the affected registered plot and crop.</li>
+        <li>The plot, crop, cause, and extent of loss are inspected and documented before a claim decision.</li>
+        <li>Any eligible payment is determined using the assessment method, covered causes, limits, exclusions, and claim deadlines set out in the finalized agreement.</li>
+    </ol>
+    <p><strong>Farmer's land-specific risk / damage notes:</strong><br>{{ application.notes|default:"Not provided"|linebreaksbr }}</p>
+
+    <h2>4. Terms to complete before signing</h2>
+    <p>Before this becomes an active insurance contract, the authorized insurer must complete and explain: legal insurer details and authorization; covered and excluded events; inspection and evidence requirements; premium schedule; insured value and payout calculation; policy period; claim reporting window; dispute and grievance process; and cancellation terms.</p>
+
+    <div class="signatures">
+        <div>Farmer signature / thumb impression<br><br>Name: {{ farmer.name }}<br>Date: __________________</div>
+        <div>Authorized insurer representative<br><br>Name and role: __________________<br>Date: __________________</div>
+    </div>
+<script src="/static/core/language.js?v=3" defer></script>
+</body>
+</html>

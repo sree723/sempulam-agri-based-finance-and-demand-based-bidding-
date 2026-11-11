@@ -1,71 +1,29 @@
 {% load static %}
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>Sempulam | Add Crop</title>
-
-    <link rel="stylesheet"
-          href="{% static 'core/style.css' %}">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add a crop | Sempulam</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=28">
 </head>
-
 <body>
-
-<div class="form-page">
-
-    <div class="form-card">
-
-        <div class="form-header">
-
-            <div class="brand">
-                Sempulam
-            </div>
-
-            <h1>Add Crop</h1>
-
-            <p>
-                Add cultivation details for
-                <strong>{{ land.location }}</strong>
-            </p>
-
-        </div>
-
-
+<main class="form-page">
+    <section class="form-container form-card">
+        <header class="form-header">
+            <a class="form-brand" href="{% url 'farmer_dashboard' %}">SEMPULAM</a>
+            <div class="step-indicator">FARMER WORKSPACE</div>
+            <h1>Add a crop plan</h1>
+            <p>Add cultivation and investment details for <strong>{{ land.location }}</strong>.</p>
+        </header>
         <form method="POST">
-
             {% csrf_token %}
-
-            <div class="form-fields">
-
-                {{ form.as_p }}
-
-            </div>
-
-            <button type="submit"
-                    class="form-submit-btn">
-                Add Crop
-            </button>
-
+            <div class="form-fields">{{ form.as_p }}</div>
+            <button type="submit" class="form-submit">Save crop plan <span>&rarr;</span></button>
         </form>
-
-
-        <a href="{% url 'farmer_dashboard' %}"
-           class="back-link">
-            ← Back to Dashboard
-        </a>
-
-    </div>
-
-</div>
-
+        <footer class="form-footer"><a href="{% url 'farmer_dashboard' %}">&larr; Back to your workspace</a></footer>
+    </section>
+</main>
+    <script src="/static/core/language.js?v=3" defer></script>
 </body>
-
 </html>

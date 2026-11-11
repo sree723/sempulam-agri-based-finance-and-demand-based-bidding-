@@ -8,7 +8,7 @@
 
     <title>Farmer Login | Sempulam</title>
 
-    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=28">
 </head>
 
 <body>
@@ -72,9 +72,15 @@
             </a>
         </div>
 
+        <div class="register-link">
+            Investing in a farm?
+            <a href="{% url 'investor_login' %}">Investor sign in</a>
+        </div>
+
     </div>
 
 </div>
 
+    <script src="/static/core/language.js?v=3" defer></script>
 </body>
 </html>

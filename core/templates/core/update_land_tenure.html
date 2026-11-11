@@ -1,0 +1,42 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update land proof | Sempulam</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=29">
+</head>
+<body>
+<div class="form-page">
+    <div class="form-container form-card">
+        <div class="form-header">
+            <a class="form-brand" href="{% url 'farmer_dashboard' %}">SEMPULAM</a>
+            <h1>Update land details</h1>
+            <p>{{ land.location }} · {{ land.district }}, {{ land.state }}</p>
+        </div>
+        <p>Select whether you own or lease this plot, then attach proof for that arrangement. The proof is stored privately.</p>
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="form-fields">{{ form.as_p }}</div>
+            <button type="submit" class="form-submit">Save land type and proof</button>
+        </form>
+        <p class="form-footer"><a href="{% url 'farmer_dashboard' %}">Return to farmer dashboard</a></p>
+    </div>
+</div>
+<script>
+const tenure = document.getElementById("id_tenure_type");
+const documentLabel = document.querySelector('label[for="id_land_document"]');
+if (tenure && documentLabel) {
+    const updateDocumentLabel = () => {
+        documentLabel.textContent = tenure.value === "leased"
+            ? "Lease agreement or landowner permission document"
+            : "Ownership proof (such as patta or title document)";
+    };
+    tenure.addEventListener("change", updateDocumentLabel);
+    updateDocumentLabel();
+}
+</script>
+<script src="{% static 'core/language.js' %}?v=3" defer></script>
+</body>
+</html>

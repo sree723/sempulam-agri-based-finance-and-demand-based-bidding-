@@ -1,0 +1,53 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ auction.crop.crop_name }} crop auction | Sempulam</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=31">
+</head>
+<body class="seller-auction-room-page">
+<header class="workflow-nav"><a href="{% url 'home' %}" class="workflow-brand"><span class="workflow-brand-mark">S</span> SEMPULAM</a><nav class="workflow-nav-links"><a href="{% url 'seller_auction_marketplace' %}">All crop auctions</a>{% if buyer %}<a href="{% url 'buyer_dashboard' %}">Buyer workspace</a>{% elif request.user.farmer %}<a href="{% url 'farmer_dashboard' %}">Farmer workspace</a>{% elif request.user.investor %}<a href="{% url 'investor_dashboard' %}">Investor workspace</a>{% endif %}</nav></header>
+<main class="seller-auction-shell">
+    {% if messages %}<div class="dashboard-notices">{% for message in messages %}<div class="sd-message {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+    {% include "core/includes/notifications.html" %}
+    <a class="seller-auction-back" href="{% url 'seller_auction_marketplace' %}">← All crop auctions</a>
+    <section class="seller-auction-hero">
+        <div class="seller-auction-title"><div><span class="sd-overline">SEMPULAM ASCENDING CROP AUCTION</span><h1>{{ auction.crop.crop_name }}{% if auction.crop.variety %} · {{ auction.crop.variety }}{% endif %}</h1><p>{{ auction.quantity_kg|floatformat:0 }} kg from {{ auction.crop.land.location }}, {{ auction.crop.land.district }}</p></div><span class="seller-auction-state" data-auction-state>{{ auction.get_status_display }}</span></div>
+        <div class="seller-auction-facts"><div><span>Starting price</span><strong>INR {{ auction.starting_price_per_kg }}/kg</strong></div><div><span>Current highest bid</span><strong data-current-bid>{% if top_bid %}INR {{ top_bid.amount_per_kg }}/kg{% else %}No bids yet{% endif %}</strong></div><div><span>Minimum bid increase</span><strong>INR {{ auction.minimum_increment_per_kg }}/kg</strong></div><div><span>Closes (IST)</span><strong data-auction-deadline>{{ auction.bidding_deadline|date:"d M Y, g:i A" }} IST</strong></div></div>
+        <p class="seller-auction-count"><strong data-bidder-count>{{ bidder_count }}</strong> buyer{{ bidder_count|pluralize }} have placed <span data-bid-count>{{ bid_count }}</span> bid{{ bid_count|pluralize }}. The highest valid bid wins when the auction closes.</p>
+    </section>
+
+    {% if auction.status == "open" %}<section class="auction-caller-panel" data-auction-audio-control>
+        <span class="auction-caller-live-dot" aria-hidden="true"></span>
+        <div class="auction-caller-copy"><span class="sd-overline">LIVE AUCTION CALL</span><h2>Hear the auctioneer call new bids</h2><p>Turn on spoken bid updates. Use the mic button beside the bid amount to speak your offer.</p></div>
+        <button type="button" class="auction-caller-toggle" data-auction-audio-toggle aria-pressed="false">Start auctioneer voice</button>
+        <span class="auction-caller-status" data-auction-audio-status aria-live="polite">Voice is off</span>
+        <div class="auction-caller-last-call"><span>AUCTIONEER'S LAST CALL</span><p data-auction-last-call aria-live="polite">Waiting for the first bid.</p></div>
+    </section>{% endif %}
+
+    <div class="seller-auction-columns">
+        <section class="seller-auction-panel">
+            <div class="seller-auction-panel-head"><div><span class="sd-overline">LIVE BID HISTORY</span><h2>Buyer offers</h2></div><span class="seller-auction-live-indicator"><i></i> Updates every few seconds</span></div>
+            <div class="seller-auction-bids" data-seller-auction-bids>
+                {% for bid in bids %}<article class="seller-auction-bid"><div><strong>{{ bid.buyer.business_name|default:bid.buyer.name }}</strong><small>{{ bid.created_at|date:"d M, g:i A" }} IST</small></div><strong>INR {{ bid.amount_per_kg }}/kg</strong></article>
+                {% empty %}<p class="empty-state">No buyer bids yet. Buyers can start at the listed price.</p>{% endfor %}
+            </div>
+            {% if auction.status == "awarded" %}<p class="dashboard-notice">Auction complete. The highest bidder won.</p><a class="opportunity-btn" href="{% url 'seller_auction_agreement' auction.id %}">Open sale agreement &rarr;</a>{% elif auction.status == "unsold" %}<p class="dashboard-notice">Auction ended without a buyer bid.</p>{% endif %}
+        </section>
+
+        <aside class="seller-auction-side">
+            {% if can_bid %}<form method="POST" action="{% url 'place_seller_auction_bid' auction.id %}" class="seller-auction-panel seller-auction-bid-form" data-voice-turn-url="{% url 'auction_voice_turn' 'seller' auction.id %}" data-minimum-next="{{ minimum_next_bid }}" data-increment="{{ auction.minimum_increment_per_kg }}">{% csrf_token %}<span class="sd-overline">BUYER BID</span><h2>Place a higher offer</h2><label>Your bid (INR per kg)<input type="number" name="amount_per_kg" min="{{ minimum_next_bid }}" step="0.01" value="{{ minimum_next_bid }}" required data-auction-bid-input></label><p class="muted-note">Minimum valid bid: INR <strong data-minimum-next>{{ minimum_next_bid }}</strong>/kg. Each new bid must meet the minimum increase.</p><div class="seller-auction-quick-bids" data-quick-bid-buttons></div><button type="submit" class="opportunity-btn">Place bid</button><p class="seller-auction-anti-snipe">A bid in the final two minutes extends the auction by two minutes.</p></form>
+            {% elif auction.status == "open" and not buyer %}<section class="seller-auction-panel"><h2>Want to bid?</h2><p>Sign in as a buyer to place a higher offer on this crop.</p><a class="opportunity-btn" href="{% url 'buyer_login' %}">Buyer sign in</a></section>
+            {% elif auction.status == "open" %}<section class="seller-auction-panel"><h2>Seller view</h2><p>You can follow the public bids here. Sellers cannot bid on their own crop.</p></section>
+            {% endif %}
+            <section class="seller-auction-panel seller-auction-summary"><span class="sd-overline">SELLER</span><h2>{{ auction.seller_farmer.name }}{% if auction.seller_investor %} + {{ auction.seller_investor.name }}{% endif %}</h2><p>Ready for delivery by {{ auction.delivery_date|date:"d M Y" }}</p><p>{{ auction.crop.land.location }}, {{ auction.crop.land.district }}, {{ auction.crop.land.state }}</p></section>
+        </aside>
+    </div>
+</main>
+<div class="seller-auction-live-data" data-auction-id="{{ auction.id }}" data-live-url="{% url 'seller_auction_live_updates' auction.id %}" data-starting-price="{{ auction.starting_price_per_kg }}" data-minimum-next="{{ minimum_next_bid }}" data-increment="{{ auction.minimum_increment_per_kg }}" data-state="{{ room_state }}" hidden></div>
+<script src="/static/core/auction_voice.js?v=2" defer></script>
+<script src="/static/core/seller_auction_live.js?v=2" defer></script>
+<script src="/static/core/language.js?v=3" defer></script>
+</body>
+</html>

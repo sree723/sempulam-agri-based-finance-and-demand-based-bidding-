@@ -1,171 +1,98 @@
 {% load static %}
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>Investor Dashboard | Sempulam</title>
-
-    <link rel="stylesheet"
-          href="{% static 'core/style.css' %}">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Investor workspace | Sempulam</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=29">
 </head>
-
 <body>
+<header class="workflow-nav">
+    <a href="{% url 'home' %}" class="workflow-brand"><span class="workflow-brand-mark"><img src="{% static 'core/images/rain-soil.svg' %}" alt=""></span> SEMPULAM</a>
+    <nav class="workflow-nav-links"><span>Investor workspace</span><a href="{% url 'buyer_marketplace' %}">Buyer requests</a><a class="nav-cta" href="#opportunities">Explore opportunities</a><a class="auction-nav-cta" href="{% url 'seller_auction_marketplace' %}">List crop for auction</a><a href="{% url 'user_logout' %}">Log out</a></nav>
+</header>
+<main class="dashboard-container">
+    <section class="dashboard-hero investor-hero">
+        <div><span class="sd-eyebrow">YOUR INVESTOR WORKSPACE</span><h1>Welcome, {{ investor.name }}.</h1><p>Track your requests, review farmer responses, and discover your next opportunity.</p><a href="{% url 'seller_auction_marketplace' %}" class="sd-primary-btn auction-primary-btn">List a joint crop auction <span>&rarr;</span></a></div>
+        <span class="investor-hero-mark" aria-hidden="true">&#10022;</span>
+    </section>
 
-<div class="dashboard-container">
+    {% if messages %}<div class="dashboard-notices">{% for message in messages %}<div class="sd-message {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+    {% include "core/includes/account_verification_notice.html" with verification_profile=investor %}
+    {% include "core/includes/notifications.html" %}
 
-    <div class="dashboard-header">
+    <section class="metric-grid investor-metrics">
+        <article class="metric-card"><span>Proposals sent</span><strong>{{ total_requests }}</strong><small>Your requests across all crops</small></article>
+        <article class="metric-card"><span>Waiting for response</span><strong>{{ pending_requests }}</strong><small>Pending or being discussed</small></article>
+        <article class="metric-card"><span>Agreements underway</span><strong>{{ accepted_requests }}</strong><small>Accepted proposals</small></article>
+    </section>
 
-        <div>
+    <nav class="dashboard-shortcuts" aria-label="Investor dashboard sections"><a href="#investor-requests">My investments</a><a href="#investment-payments">Payments</a><a href="#crop-insurance">Crop insurance</a><a href="#opportunities">Find crops</a></nav>
 
-            <div class="brand">
-                Sempulam
-            </div>
-
-            <h1 class="dashboard-title">
-                Investor Dashboard
-            </h1>
-
-            <p class="dashboard-subtitle">
-                Discover agricultural opportunities and invest in farming.
-            </p>
-
-        </div>
-
-    </div>
-
-
-    <h2 class="section-title">
-        Available Agricultural Opportunities
-    </h2>
-
-
-    <div class="land-grid">
-
-        {% for crop in crops %}
-
-        <div class="land-card">
-
-            <div class="land-content">
-
-                <h3 class="land-title">
-                    {{ crop.crop_name }}
-                </h3>
-
-                <p class="farmer-contact">
-                    Farmer: {{ crop.land.farmer.name }}
-                </p>
-
-
-                <div class="land-info">
-
-                    <div class="info-box">
-
-                        <span class="info-label">
-                            Location
-                        </span>
-
-                        <span class="info-value">
-                            {{ crop.land.location }}
-                        </span>
-
+    <section class="dashboard-section" id="investor-requests">
+        <div class="section-head"><div><span class="sd-overline">YOUR ACTIVITY</span><h2>Investment requests</h2><p>Every proposal and agreement in one place.</p></div><span class="section-count">{{ total_requests }} total</span></div>
+        <div class="proposal-list">
+        {% for item in investment_requests %}
+            <article class="proposal-card investor-proposal">
+                <div class="proposal-card-head"><div class="profile-avatar">{{ item.crop.crop_name|first|upper }}</div><div class="proposal-title"><h3>{{ item.crop.crop_name }}</h3><p>{{ item.crop.land.farmer.name }} · {{ item.crop.land.location }}</p></div><span class="status-pill is-{{ item.status }}">{{ item.get_status_display }}</span></div>
+                <div class="proposal-facts"><div><span>Investment</span><strong>&#8377;{{ item.proposed_investment_amount|default:item.agreed_investment_amount|default:item.investment_amount }}</strong></div><div><span>Your share</span><strong>{{ item.proposed_investor_share|default:item.agreed_investor_share|default:item.requested_investor_share }}%</strong></div><div><span>Farmer share</span><strong>{{ item.proposed_farmer_share|default:item.agreed_farmer_share|default:item.requested_farmer_share }}%</strong></div></div>
+                <p class="message-block"><strong>Your requirements:</strong> {{ item.investor_requirements|default:"No additional requirements."|linebreaksbr }}</p>
+                {% if item.status == "pending" %}
+                    <div class="dashboard-notice">Your proposal is waiting for the farmer to review.</div>
+                {% elif item.status == "negotiating" %}
+                    <p class="message-block"><strong>Farmer's counter message:</strong> {{ item.farmer_response_message|default:"Please review the revised terms above."|linebreaksbr }}</p>
+                    <div class="proposal-actions">
+                        <form method="POST" action="{% url 'respond_to_counter_offer' item.id 'accept' %}">{% csrf_token %}<button class="opportunity-btn" type="submit">Accept counter-offer</button></form>
+                        <form method="POST" action="{% url 'respond_to_counter_offer' item.id 'reject' %}">{% csrf_token %}<button class="opportunity-btn is-danger" type="submit">Decline</button></form>
                     </div>
-
-
-                    <div class="info-box">
-
-                        <span class="info-label">
-                            Land Area
-                        </span>
-
-                        <span class="info-value">
-                            {{ crop.land.area_acres }} acres
-                        </span>
-
+                {% elif item.status == "accepted" and item.agreement_confirmed_by_farmer and not item.agreement_confirmed_by_investor %}
+                    <div class="dashboard-notice">The farmer approved these terms. Confirm or decline to finish the agreement.</div>
+                    <div class="proposal-actions">
+                        <form method="POST" action="{% url 'confirm_investment_agreement' item.id 'confirm' %}">{% csrf_token %}<button class="opportunity-btn" type="submit">Confirm agreement</button></form>
+                        <form method="POST" action="{% url 'confirm_investment_agreement' item.id 'decline' %}">{% csrf_token %}<button class="opportunity-btn is-danger" type="submit">Decline terms</button></form>
                     </div>
-
-
-                    <div class="info-box">
-
-                        <span class="info-label">
-                            Expected Quantity
-                        </span>
-
-                        <span class="info-value">
-                            {{ crop.expected_quantity }}
-                        </span>
-
-                    </div>
-
-
-                    <div class="info-box">
-
-                        <span class="info-label">
-                            Expected Price
-                        </span>
-
-                        <span class="info-value">
-                            ₹{{ crop.expected_selling_price }}
-                        </span>
-
-                    </div>
-
-                </div>
-
-
-                <div class="crop-card">
-
-                    <div class="crop-name">
-                        {{ crop.crop_name }}
-                    </div>
-
-                    <div class="crop-details">
-
-                        <div class="crop-detail">
-                            <strong>Variety:</strong>
-                            {{ crop.variety }}
-                        </div>
-
-                        <div class="crop-detail">
-                            <strong>Harvest:</strong>
-                            {{ crop.expected_harvest_date }}
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                <a
-    href="{% url 'investment_opportunity' crop.id %}"
-    class="opportunity-btn"
->
-    View Investment Opportunity
-</a>
-
-            </div>
-
-        </div>
-
+                {% elif item.status == "accepted" and item.agreement_confirmed_by_investor and not item.agreement_confirmed_by_farmer %}
+                    <div class="dashboard-notice">You accepted the farmer's counter-offer. Waiting for the farmer's confirmation.</div>
+                {% elif item.agreement_confirmed_by_farmer and item.agreement_confirmed_by_investor %}
+                    <div class="dashboard-notice is-complete">Both parties confirmed on {{ item.agreement_date|date:"d M Y" }}. Your agreement is ready.</div>
+                    <a class="opportunity-btn" href="{% url 'agreement_document' item.id %}">View agreement</a>
+                {% else %}
+                    <div class="dashboard-notice is-closed">This proposal was declined.</div>
+                {% endif %}
+            </article>
         {% empty %}
-
-        <p class="empty-message">
-            No agricultural opportunities are available yet.
-        </p>
-
+            <div class="empty-state"><span class="empty-state-icon">&#10022;</span><h3>Your proposals will appear here</h3><p>Explore crop opportunities below and send a proposal that works for you and the farmer.</p></div>
         {% endfor %}
+        </div>
+    </section>
 
-    </div>
+    <section class="dashboard-section"><div class="section-head"><div><span class="sd-overline">TRANSPARENT DIRECT SALES</span><h2>Joint crop offers</h2><p>Offer crops from investment agreements confirmed by both you and the farmer.</p></div><a class="text-link" href="{% url 'buyer_marketplace' %}">Browse buyer requests &rarr;</a></div><div class="buyer-market-grid">{% for bid in joint_crop_bids %}<article class="buyer-bid-card"><div class="proposal-card-head"><div class="proposal-title"><h3>{{ bid.crop.crop_name }} · {{ bid.requirement.buyer.business_name|default:bid.requirement.buyer.name }}</h3><p>You + farmer {{ bid.farmer.name }} · {{ bid.crop.land.location }}</p></div><span class="status-pill is-{{ bid.status }}">{{ bid.get_status_display }}</span></div><div class="proposal-facts"><div><span>Quantity</span><strong>{{ bid.quantity_kg|floatformat:0 }} kg</strong></div><div><span>Joint offer</span><strong>INR {{ bid.price_per_kg }}/kg</strong></div><div><span>Delivery by</span><strong>{{ bid.requirement.delivery_date|date:"d M Y" }}</strong></div></div>{% if bid.status == "awaiting_farmer" %}<p class="dashboard-notice">Waiting for {{ bid.farmer.name }} to approve. The buyer cannot see this offer yet.</p>{% elif bid.status == "pending" %}<p class="dashboard-notice">The farmer approved; the buyer can now review this joint offer.</p>{% elif bid.status == "accepted" %}<div class="deal-details-grid"><article class="deal-details-card">{% if bid.requirement.buyer.profile_photo %}<img class="deal-profile-photo" src="{{ bid.requirement.buyer.profile_photo.url }}" alt="{{ bid.requirement.buyer.name }}">{% endif %}<h4>Buyer</h4><p><strong>{{ bid.requirement.buyer.business_name|default:bid.requirement.buyer.name }}</strong></p><p>Contact: {{ bid.requirement.buyer.name }}</p><p>Mobile: {{ bid.requirement.buyer.phone }}</p><p>Email: {{ bid.requirement.buyer.email }}</p><p>Address: {{ bid.requirement.buyer.address|linebreaksbr }}</p></article><article class="deal-details-card">{% if bid.farmer.farmer_photo %}<img class="deal-profile-photo" src="{{ bid.farmer.farmer_photo.url }}" alt="{{ bid.farmer.name }}">{% endif %}<h4>Farmer partner</h4><p><strong>{{ bid.farmer.name }}</strong></p><p>Mobile: {{ bid.farmer.phone }}</p><p>Email: {{ bid.farmer.email }}</p><p>Address: {{ bid.farmer.address|linebreaksbr }}</p></article><article class="deal-details-card deal-land-card">{% if bid.crop.land.land_photo %}<img class="deal-land-photo" src="{{ bid.crop.land.land_photo.url }}" alt="Farm at {{ bid.crop.land.location }}">{% endif %}<h4>Crop and farm</h4><p><strong>{{ bid.crop.crop_name }}{% if bid.crop.variety %} · {{ bid.crop.variety }}{% endif %}</strong></p><p>Farm: {{ bid.crop.land.location }}, {{ bid.crop.land.district }}, {{ bid.crop.land.state }}</p><p>Land: {{ bid.crop.land.area_acres }} acres · {{ bid.crop.land.soil_type }} soil</p><p>Expected harvest: {{ bid.crop.expected_quantity }} quintals by {{ bid.crop.expected_harvest_date|date:"d M Y" }}</p></article></div>{% endif %}</article>{% empty %}<div class="empty-state"><h3>No joint offers yet</h3><p>Once you and a farmer have confirmed an investment agreement, you can offer that crop to buyers together.</p></div>{% endfor %}</div></section>
 
-</div>
+    <section class="dashboard-section" id="investment-payments"><div class="section-head"><div><span class="sd-overline">PAYMENT TRACKING</span><h2>Record investment payments</h2><p>This records a payment made outside Sempulam. No money moves through the app; the farmer confirms receipt.</p></div></div><div class="buyer-market-grid">{% for item in investment_requests %}{% if item.status == "accepted" and item.agreement_confirmed_by_farmer and item.agreement_confirmed_by_investor %}<article class="buyer-bid-card"><div class="proposal-card-head"><div class="proposal-title"><h3>{{ item.crop.crop_name }} · {{ item.crop.land.farmer.name }}</h3><p>Agreed investment: INR {{ item.agreed_investment_amount }}</p></div><span class="status-pill is-complete">Agreement confirmed</span></div><h4>Payment history</h4>{% for payment in item.payments.all %}<p><strong>INR {{ payment.amount }}</strong> · {{ payment.payment_date|date:"d M Y" }} · {{ payment.get_payment_method_display }} · {{ payment.get_status_display }}{% if payment.reference_number %} · Ref {{ payment.reference_number }}{% endif %}</p>{% if payment.proof %}<p><a href="{{ payment.proof.url }}" target="_blank" rel="noopener">View submitted proof</a></p>{% endif %}{% empty %}<p class="empty-message">No payments have been recorded for this agreement.</p>{% endfor %}<form method="POST" enctype="multipart/form-data" action="{% url 'submit_investment_payment' item.id %}" class="buyer-bid-form">{% csrf_token %}<label>Amount paid (INR)<input name="amount" type="number" min="0.01" max="{{ item.agreed_investment_amount }}" step="0.01" required></label><label>Date paid<input name="payment_date" type="date" required></label><label>Payment method<select name="payment_method" required><option value="">Choose method</option><option value="upi">UPI</option><option value="bank_transfer">Bank transfer</option><option value="cash">Cash</option><option value="other">Other</option></select></label><label>UPI / bank reference (optional)<input name="reference_number" maxlength="120"></label><label>Receipt or payment proof (optional)<input name="proof" type="file"></label><label>Note to farmer<textarea name="note" rows="2"></textarea></label><button class="opportunity-btn" type="submit">Record payment for farmer confirmation</button></form></article>{% endif %}{% empty %}<div class="empty-state"><h3>No investment agreements</h3><p>Payment tracking becomes available after both parties confirm an agreement.</p></div>{% endfor %}</div></section>
 
+    <section class="dashboard-section" id="crop-insurance"><div class="section-head"><div><span class="sd-overline">CROP PROTECTION</span><h2>Insurance on funded crops</h2><p>Policies registered by the farmer on crops covered by your confirmed agreements.</p></div></div><div class="buyer-market-grid">{% for policy in insurance_policies %}<article class="buyer-bid-card"><div class="proposal-card-head"><div class="proposal-title"><h3>{{ policy.crop.crop_name }} · {{ policy.provider }}</h3><p>Policy {{ policy.policy_number }} · Farm: {{ policy.crop.land.location }}</p></div><span class="status-pill is-{{ policy.status }}">{{ policy.get_status_display }}</span></div><div class="proposal-facts"><div><span>Coverage</span><strong>INR {{ policy.coverage_amount }}</strong></div><div><span>Premium</span><strong>INR {{ policy.premium_amount }}</strong></div><div><span>Policy period</span><strong>{{ policy.start_date|date:"d M Y" }} – {{ policy.end_date|date:"d M Y" }}</strong></div></div>{% if policy.policy_document %}<p><a href="{{ policy.policy_document.url }}" target="_blank" rel="noopener">View policy document</a></p>{% endif %}{% if policy.verification_note %}<p class="message-block">{{ policy.verification_note }}</p>{% endif %}</article>{% empty %}<div class="empty-state"><h3>No crop policies recorded</h3><p>Once the farmer records insurance for a crop in your confirmed agreement, its status will appear here.</p></div>{% endfor %}</div></section>
+
+    <section class="dashboard-section" id="opportunities">
+        <div class="section-head"><div><span class="sd-overline">FARMER OPPORTUNITIES</span><h2>Find a good fit</h2><p>Explore crop plans and propose terms directly to farmers.</p></div><span class="section-count">{{ crops|length }} available</span></div>
+        <div class="opportunity-grid">
+        {% for crop in crops %}
+            <article class="opportunity-card">
+                <div class="opportunity-card-top"><span class="crop-monogram">{{ crop.crop_name|first|upper }}</span><span class="opportunity-tag">{{ crop.cultivation_duration_months }} month plan</span></div>
+                <h3>{{ crop.crop_name }}</h3>
+                <p class="opportunity-byline">{{ crop.land.farmer.name }} · {{ crop.land.location }}, {{ crop.land.district }}</p>
+                <div class="opportunity-card-facts"><div><span>Funding requested</span><strong>&#8377;{{ crop.investment_required }}</strong></div><div><span>Investor share</span><strong>{{ crop.investor_profit_share }}%</strong></div></div>
+                {% if crop.price_forecast %}<div class="opportunity-card-facts"><div><span>Rough harvest price range</span><strong>&#8377;{{ crop.price_forecast.min_price|floatformat:0 }}–&#8377;{{ crop.price_forecast.max_price|floatformat:0 }}/quintal</strong></div><div><span>Estimated gross sales</span><strong>&#8377;{{ crop.gross_sales_estimate.min_total|floatformat:0 }}–&#8377;{{ crop.gross_sales_estimate.max_total|floatformat:0 }}</strong></div></div><p class="opportunity-description">Recent test error: about INR {{ crop.price_forecast.mae_min|floatformat:0 }}–{{ crop.price_forecast.mae_max|floatformat:0 }}/quintal. Historical prices through {{ crop.price_forecast.model_date_range.1 }}. Not a profit or guaranteed return.</p>{% endif %}
+                <p class="opportunity-description">{{ crop.investment_description|default:"Support this farmer's cultivation plan and review the full details before you propose."|truncatewords:20 }}</p>
+                <a href="{% url 'investment_opportunity' crop.id %}" class="opportunity-btn">Explore opportunity <span>&rarr;</span></a>
+            </article>
+        {% empty %}
+            <div class="empty-state"><span class="empty-state-icon">&#10022;</span><h3>No opportunities just yet</h3><p>New farmer crop plans will appear here when they are ready for investment.</p></div>
+        {% endfor %}
+        </div>
+    </section>
+    <footer class="dashboard-footer"><a href="{% url 'home' %}" class="workflow-brand"><span class="workflow-brand-mark"><img src="{% static 'core/images/rain-soil.svg' %}" alt=""></span> SEMPULAM</a><span>Partnerships built on clear terms.</span></footer>
+</main>
+    <script src="/static/core/language.js?v=3" defer></script>
 </body>
-
 </html>

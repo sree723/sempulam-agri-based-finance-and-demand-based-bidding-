@@ -8,6 +8,8 @@ __pycache__/
 db.sqlite3
 land_photos/
 media/
+private_identity/
+private_land_documents/
 staticfiles/
 .idea/
 .vscode/

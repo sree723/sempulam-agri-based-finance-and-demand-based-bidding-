@@ -1,0 +1,69 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ requirement.crop_name }} live auction | Sempulam</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=31">
+</head>
+<body class="auction-room-page">
+<header class="workflow-nav">
+    <a href="{% url 'home' %}" class="workflow-brand"><span class="workflow-brand-mark">S</span> SEMPULAM</a>
+    <nav class="workflow-nav-links"><a href="{% url 'buyer_marketplace' %}">All buyer requests</a>{% if farmer %}<a href="{% url 'farmer_dashboard' %}">Farmer workspace</a>{% elif investor %}<a href="{% url 'investor_dashboard' %}">Investor workspace</a>{% elif buyer %}<a href="{% url 'buyer_dashboard' %}">Buyer workspace</a>{% endif %}</nav>
+</header>
+<main class="auction-room-shell">
+    {% if messages %}<div class="dashboard-notices">{% for message in messages %}<div class="sd-message {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+    {% include "core/includes/notifications.html" %}
+    <section class="auction-room-hero">
+        <a class="auction-room-back" href="{% url 'buyer_marketplace' %}">← All buyer requests</a>
+        <div class="auction-room-title-row"><div><span class="sd-overline">SEMPULAM LIVE SELLER AUCTION</span><h1>{{ requirement.crop_name }}{% if requirement.variety %} · {{ requirement.variety }}{% endif %}</h1><p>{{ requirement.quantity_kg|floatformat:0 }} kg requested by {{ requirement.buyer.business_name|default:requirement.buyer.name }}</p></div>
+            {% if requirement.bidding_start and requirement.bidding_start > now %}<span class="auction-state-badge auction-scheduled">STARTS {{ requirement.bidding_start|date:"d M, g:i A" }} IST</span>{% elif requirement.bid_period_open %}<span class="auction-state-badge auction-live">LIVE · closes {{ requirement.bidding_deadline|date:"d M, g:i A" }} IST</span>{% else %}<span class="auction-state-badge auction-closed">BIDDING CLOSED</span>{% endif %}
+        </div>
+        <div class="auction-room-facts"><div><span>Buyer target</span><strong>INR {{ requirement.target_price_per_kg }}/kg</strong></div><div><span>Deliver to</span><strong>{{ requirement.delivery_location }}, {{ requirement.district }}</strong></div><div><span>Delivery date</span><strong>{{ requirement.delivery_date|date:"d M Y" }}</strong></div><div><span>Auction closes</span><strong>{{ requirement.bidding_deadline|date:"d M Y, g:i A" }} IST</strong></div></div>
+    </section>
+
+    {% if requirement.status == "open" and requirement.open_bidding %}<section class="auction-caller-panel" data-auction-audio-control>
+        <span class="auction-caller-live-dot" aria-hidden="true"></span>
+        <div class="auction-caller-copy"><span class="sd-overline">LIVE AUCTION CALL</span><h2>Hear the auctioneer call new offers</h2><p>Turn on spoken bid updates. Use the mic button beside the bid amount to speak your offer.</p></div>
+        <button type="button" class="auction-caller-toggle" data-auction-audio-toggle aria-pressed="false">Start auctioneer voice</button>
+        <span class="auction-caller-status" data-auction-audio-status aria-live="polite">Voice is off</span>
+        <div class="auction-caller-last-call"><span>AUCTIONEER'S LAST CALL</span><p data-auction-last-call aria-live="polite">Waiting for the first offer.</p></div>
+    </section>{% endif %}
+
+    <section class="auction-room-columns">
+        <div class="auction-room-main">
+            <section class="auction-room-panel">
+                <div class="auction-room-panel-heading"><div><span class="sd-overline">LIVE AUCTION ROOM</span><h2>Supplier bids</h2></div><div class="auction-room-count"><strong data-auction-participants>{{ requirement.public_bids|length }}</strong><span data-auction-participant-label>{% if requirement.public_bids|length == 1 %}supplier has placed a bid{% else %}suppliers have placed bids{% endif %}</span></div></div>
+                <p class="auction-room-help">Offers update automatically every few seconds. Suppliers compete by offering a lower price than the buyer’s target. All times are IST.</p>
+                <div class="auction-board" data-auction-id="{{ requirement.id }}" data-auction-state="{% if requirement.bidding_start and requirement.bidding_start > now %}scheduled{% elif requirement.bid_period_open %}open{% else %}closed{% endif %}" data-live-url="{% url 'live_auction_updates' %}" data-buyer-target="{{ requirement.target_price_per_kg }}" data-own-bid-id="{% if requirement.my_farmer_bid %}{{ requirement.my_farmer_bid.id }}{% elif requirement.my_investor_bid %}{{ requirement.my_investor_bid.id }}{% endif %}" data-own-price="{% if requirement.my_farmer_bid %}{{ requirement.my_farmer_bid.price_per_kg }}{% elif requirement.my_investor_bid %}{{ requirement.my_investor_bid.price_per_kg }}{% endif %}">
+                    <div class="auction-board-head"><div><span class="sd-overline">BEST CURRENT OFFER</span><h3>Live price list</h3></div><span class="auction-state-badge">{% if requirement.bid_period_open %}BIDDING OPEN{% else %}BIDDING CLOSED{% endif %}</span></div>
+                    <div class="auction-offer-list" aria-live="polite">
+                        {% for bid in requirement.public_bids %}<article class="auction-offer{% if requirement.leading_bid and bid.id == requirement.leading_bid.id %} is-leading{% endif %}"><div class="auction-rank">{% if bid.status == "accepted" %}AWARDED{% elif requirement.leading_bid and bid.id == requirement.leading_bid.id %}LEADING{% else %}OFFER{% endif %}</div><div class="auction-seller"><strong>{% if bid.investor %}{{ bid.investor.name }} + {{ bid.farmer.name }}{% else %}{{ bid.farmer.name }}{% endif %}</strong><small>{% if bid.investor %}Farmer + investor{% else %}Farmer{% endif %}{% if bid.crop %} · {{ bid.crop.land.location }}{% endif %}</small></div><div class="auction-price"><strong>INR {{ bid.price_per_kg }}/kg</strong><small>{{ bid.quantity_kg|floatformat:0 }} kg · {{ bid.created_at|date:"d M, H:i" }} IST</small></div></article>{% for revision in bid.revisions.all %}<div class="auction-history">Revised to INR {{ revision.price_per_kg }}/kg · {{ revision.quantity_kg|floatformat:0 }} kg · {{ revision.created_at|date:"d M, H:i" }} IST</div>{% endfor %}{% empty %}<p class="empty-message">No suppliers have bid yet. Submit the first offer when bidding opens.</p>{% endfor %}
+                    </div>
+                </div>
+            </section>
+
+            {% if requirement.bid_period_open and farmer %}
+                {% if requirement.my_farmer_bid and requirement.my_farmer_bid.status == "pending" %}
+                <form method="POST" action="{% url 'revise_open_crop_bid' requirement.my_farmer_bid.id %}" class="auction-room-panel auction-room-bid-form" data-voice-turn-url="{% url 'auction_voice_turn' 'buyer' requirement.id %}">{% csrf_token %}<h2>Lower your farmer offer</h2><label>New price (INR/kg)<input class="auction-price-input" data-quick-prices type="number" name="price_per_kg" min="0.01" max="{{ requirement.my_farmer_bid.price_per_kg }}" step="0.01" required></label><div class="auction-quick-prices" aria-label="Suggested lower offer amounts"></div><label>Quantity (kg)<input type="number" name="quantity_kg" min="0.01" max="{{ requirement.quantity_kg }}" step="0.01" value="{{ requirement.my_farmer_bid.quantity_kg }}" required></label><label>Message<textarea name="message" rows="2">{{ requirement.my_farmer_bid.message }}</textarea></label><button class="opportunity-btn" type="submit">Submit lower offer</button></form>
+                {% elif not requirement.has_farmer_bid and farmer_crops %}
+                <form method="POST" action="{% url 'submit_crop_bid' requirement.id %}" class="auction-room-panel auction-room-bid-form" data-voice-turn-url="{% url 'auction_voice_turn' 'buyer' requirement.id %}">{% csrf_token %}<h2>Place your farmer offer</h2><label>Crop and farm<select name="crop" required><option value="">Choose your registered crop</option>{% for crop in farmer_crops %}<option value="{{ crop.id }}">{{ crop.crop_name }}{% if crop.variety %} · {{ crop.variety }}{% endif %} — {{ crop.land.location }}</option>{% endfor %}</select></label><label>Your price (INR/kg)<input class="auction-price-input" data-quick-prices type="number" name="price_per_kg" min="0.01" max="{{ requirement.target_price_per_kg }}" step="0.01" required></label><div class="auction-quick-prices" aria-label="Suggested lower offer amounts"></div><label>Quantity you can supply (kg)<input type="number" name="quantity_kg" min="0.01" max="{{ requirement.quantity_kg }}" step="0.01" required></label><label>Message<textarea name="message" rows="2"></textarea></label><button class="opportunity-btn" type="submit">Place offer</button></form>
+                {% elif requirement.has_farmer_bid %}<p class="dashboard-notice">You have already sent a farmer offer for this request.</p>{% else %}<p class="dashboard-notice">You need a matching registered crop that will be ready by the delivery date to bid.</p>{% endif %}
+            {% endif %}
+            {% if requirement.bid_period_open and investor %}
+                {% if requirement.my_investor_bid and requirement.my_investor_bid.status == "pending" %}
+                <form method="POST" action="{% url 'revise_open_crop_bid' requirement.my_investor_bid.id %}" class="auction-room-panel auction-room-bid-form" data-voice-turn-url="{% url 'auction_voice_turn' 'buyer' requirement.id %}">{% csrf_token %}<h2>Lower your joint offer</h2><label>New price (INR/kg)<input class="auction-price-input" data-quick-prices type="number" name="price_per_kg" min="0.01" max="{{ requirement.my_investor_bid.price_per_kg }}" step="0.01" required></label><div class="auction-quick-prices" aria-label="Suggested lower offer amounts"></div><label>Quantity (kg)<input type="number" name="quantity_kg" min="0.01" max="{{ requirement.quantity_kg }}" step="0.01" value="{{ requirement.my_investor_bid.quantity_kg }}" required></label><label>Message<textarea name="message" rows="2">{{ requirement.my_investor_bid.message }}</textarea></label><button class="opportunity-btn" type="submit">Submit lower offer</button></form>
+                {% elif not requirement.has_investor_bid and joint_crops %}
+                <form method="POST" action="{% url 'submit_joint_crop_bid' requirement.id %}" class="auction-room-panel auction-room-bid-form" data-voice-turn-url="{% url 'auction_voice_turn' 'buyer' requirement.id %}">{% csrf_token %}<h2>Place a joint farmer + investor offer</h2><label>Crop from a confirmed partnership<select name="crop" required><option value="">Choose a jointly funded crop</option>{% for crop in joint_crops %}<option value="{{ crop.id }}">{{ crop.crop_name }}{% if crop.variety %} · {{ crop.variety }}{% endif %} — {{ crop.land.farmer.name }}, {{ crop.land.location }}</option>{% endfor %}</select></label><label>Your joint price (INR/kg)<input class="auction-price-input" data-quick-prices type="number" name="price_per_kg" min="0.01" max="{{ requirement.target_price_per_kg }}" step="0.01" required></label><div class="auction-quick-prices" aria-label="Suggested lower offer amounts"></div><label>Quantity you can jointly supply (kg)<input type="number" name="quantity_kg" min="0.01" max="{{ requirement.quantity_kg }}" step="0.01" required></label><label>Message<textarea name="message" rows="2"></textarea></label><p class="muted-note">The farmer must approve this offer before the buyer can accept it.</p><button class="opportunity-btn" type="submit">Send joint offer for approval</button></form>
+                {% elif requirement.has_investor_bid %}<p class="dashboard-notice">Your joint offer has already been submitted. Check the farmer dashboard for approval progress.</p>{% else %}<p class="dashboard-notice">You need a matching crop from a confirmed farmer-investor agreement to bid.</p>{% endif %}
+            {% endif %}
+        </div>
+        <aside class="auction-room-side"><section class="auction-room-panel"><span class="sd-overline">BUYER REQUEST</span><h2>{{ requirement.buyer.business_name|default:requirement.buyer.name }}</h2><p>{{ requirement.details|default:"The buyer is looking for suppliers for this crop." }}</p><div class="auction-room-target"><span>Maximum target price</span><strong>INR {{ requirement.target_price_per_kg }}/kg</strong></div><p>Delivery: {{ requirement.delivery_location }}, {{ requirement.district }}, {{ requirement.state }}<br>By {{ requirement.delivery_date|date:"d M Y" }}</p></section><section class="auction-room-panel auction-room-rules"><h3>How bidding works</h3><ol><li>Offer a price at or below the buyer’s target.</li><li>Lower offers move to the top of the list.</li><li>Investors submit with a confirmed farmer partner.</li><li>The buyer chooses an offer; the selected supplier receives a sale agreement.</li></ol></section></aside>
+    </section>
+</main>
+<script src="/static/core/auction_voice.js?v=2" defer></script>
+<script src="/static/core/auction_live.js?v=3" defer></script>
+<script src="/static/core/language.js?v=3" defer></script>
+</body>
+</html>

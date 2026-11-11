@@ -1,0 +1,440 @@
+{
+  "source": "Market Wise Price & Arrival Report supplied by the user",
+  "scope": "All India report; not a local market quote",
+  "unit": "INR per quintal",
+  "latest_date": "2026-10-29",
+  "prices": [
+    {
+      "crop": "Bajra(Pearl Millet/Cumbu)",
+      "group": "Cereals",
+      "prices": [
+        {
+          "date": "2026-10-27",
+          "price": 2542.75
+        },
+        {
+          "date": "2026-10-28",
+          "price": 2476.38
+        },
+        {
+          "date": "2026-10-29",
+          "price": 2532.8
+        }
+      ]
+    },
+    {
+      "crop": "Barley(Jau)",
+      "group": "Cereals",
+      "prices": [
+        {
+          "date": "2026-10-27",
+          "price": 3043.48
+        },
+        {
+          "date": "2026-10-28",
+          "price": 3077.65
+        },
+        {
+          "date": "2026-10-29",
+          "price": 2861.98
+        }
+      ]
+    },
+    {
+      "crop": "Jowar(Sorghum)",
+      "group": "Cereals",
+      "prices": [
+        {
+          "date": "2026-10-27",
+          "price": 4162.11
+        },
+        {
+          "date": "2026-10-28",
+          "price": 3923.65
+        },
+        {
+          "date": "2026-10-29",
+          "price": 3344.01
+        }
+      ]
+    },
+    {
+      "crop": "Maize",
+      "group": "Cereals",
+      "prices": [
+        {
+          "date": "2026-10-27",
+          "price": 2477.58
+        },
+        {
+          "date": "2026-10-28",
+          "price": 2522.13
+        },
+        {
+          "date": "2026-10-29",
+          "price": 2556.65
+        }
+      ]
+    },
+    {
+      "crop": "Paddy(Common)",
+      "group": "Cereals",
+      "prices": [
+        {
+          "date": "2026-10-27",
+          "price": 2897.03
+        },
+        {
+          "date": "2026-10-28",
+          "price": 2969.2
+        },
+        {
+          "date": "2026-10-29",
+          "price": 2951.5
+        }
+      ]
+    },
+    {
+      "crop": "Paddy(Fine/Superfine/Grade A)",
+      "group": "Cereals",
+      "prices": [
+        {
+          "date": "2026-10-27",
+          "price": null
+        },
+        {
+          "date": "2026-10-28",
+          "price": null
+        },
+        {
+          "date": "2026-10-29",
+          "price": 2481.07
+        }
+      ]
+    },
+    {
+      "crop": "Ragi(Finger Millet)",
+      "group": "Cereals",
+      "prices": [
+        {
+          "date": "2026-10-27",
+          "price": 3417.41
+        },
+        {
+          "date": "2026-10-28",
+          "price": 3574.15
+        },
+        {
+          "date": "2026-10-29",
+          "price": 3499.77
+        }
+      ]
+    },
+    {
+      "crop": "Wheat",
+      "group": "Cereals",
+      "prices": [
+        {
+          "date": "2026-10-27",
+          "price": 2982.0
+        },
+        {
+          "date": "2026-10-28",
+          "price": 2930.9
+        },
+        {
+          "date": "2026-10-29",
+          "price": 2945.13
+        }
+      ]
+    },
+    {
+      "crop": "Cotton",
+      "group": "Fibre Crops",
+      "prices": [
+        {
+          "date": "2026-10-27",
+          "price": 9071.54
+        },
+        {
+          "date": "2026-10-28",
+          "price": 8920.14
+        },
+        {
+          "date": "2026-10-29",
+          "price": 8878.75
+        }
+      ]
+    },
+    {
+      "crop": "Copra",
+      "group": "Oil Seeds",
+      "prices": [
+        {
+          "date": "2026-10-27",
+          "price": 27696.32
+        },
+        {
+          "date": "2026-10-28",
+          "price": 27255.13
+        },
+        {
+          "date": "2026-10-29",
+          "price": 25496.54
+        }
+      ]
+    },
+    {
+      "crop": "Groundnut",
+      "group": "Oil Seeds",
+      "prices": [
+        {
+          "date": "2026-10-27",
+          "price": 7614.44
+        },
+        {
+          "date": "2026-10-28",
+          "price": 7765.68
+        },
+        {
+          "date": "2026-10-29",
+          "price": 7522.81
+        }
+      ]
+    },
+    {
+      "crop": "Mustard",
+      "group": "Oil Seeds",
+      "prices": [
+        {
+          "date": "2026-10-27",
+          "price": 8237.8
+        },
+        {
+          "date": "2026-10-28",
+          "price": 8307.07
+        },
+        {
+          "date": "2026-10-29",
+          "price": 8334.14
+        }
+      ]
+    },
+    {
+      "crop": "Safflower",
+      "group": "Oil Seeds",
+      "prices": [
+        {
+          "date": "2026-10-27",
+          "price": 6121.21
+        },
+        {
+          "date": "2026-10-28",
+          "price": 6254.56
+        },
+        {
+          "date": "2026-10-29",
+          "price": 6187.2
+        }
+      ]
+    },
+    {
+      "crop": "Sesamum(Sesame,Gingelly,Til)",
+      "group": "Oil Seeds",
+      "prices": [
+        {
+          "date": "2026-10-27",
+          "price": 14470.87
+        },
+        {
+          "date": "2026-10-28",
+          "price": 14762.36
+        },
+        {
+          "date": "2026-10-29",
+          "price": 14796.78
+        }
+      ]
+    },
+    {
+      "crop": "Soyabean",
+      "group": "Oil Seeds",
+      "prices": [
+        {
+          "date": "2026-10-27",
+          "price": 6929.26
+        },
+        {
+          "date": "2026-10-28",
+          "price": 6808.72
+        },
+        {
+          "date": "2026-10-29",
+          "price": 6745.16
+        }
+      ]
+    },
+    {
+      "crop": "Sunflower/Sunflower Seed",
+      "group": "Oil Seeds",
+      "prices": [
+        {
+          "date": "2026-10-27",
+          "price": 8128.51
+        },
+        {
+          "date": "2026-10-28",
+          "price": 7842.67
+        },
+        {
+          "date": "2026-10-29",
+          "price": 7908.77
+        }
+      ]
+    },
+    {
+      "crop": "Bengal Gram(Gram)(Whole)",
+      "group": "Pulses",
+      "prices": [
+        {
+          "date": "2026-10-27",
+          "price": 7178.34
+        },
+        {
+          "date": "2026-10-28",
+          "price": 7034.7
+        },
+        {
+          "date": "2026-10-29",
+          "price": 7112.0
+        }
+      ]
+    },
+    {
+      "crop": "Black Gram(Urd Beans)(Whole)",
+      "group": "Pulses",
+      "prices": [
+        {
+          "date": "2026-10-27",
+          "price": 7331.72
+        },
+        {
+          "date": "2026-10-28",
+          "price": 7611.12
+        },
+        {
+          "date": "2026-10-29",
+          "price": 7969.53
+        }
+      ]
+    },
+    {
+      "crop": "Green Gram(Moong)(Whole)",
+      "group": "Pulses",
+      "prices": [
+        {
+          "date": "2026-10-27",
+          "price": 8027.04
+        },
+        {
+          "date": "2026-10-28",
+          "price": 8181.78
+        },
+        {
+          "date": "2026-10-29",
+          "price": 8179.89
+        }
+      ]
+    },
+    {
+      "crop": "Lentil(Masur)(Whole)",
+      "group": "Pulses",
+      "prices": [
+        {
+          "date": "2026-10-27",
+          "price": 7763.54
+        },
+        {
+          "date": "2026-10-28",
+          "price": 7934.47
+        },
+        {
+          "date": "2026-10-29",
+          "price": 7852.11
+        }
+      ]
+    },
+    {
+      "crop": "Red gram/Arhar/Tur(whole)",
+      "group": "Pulses",
+      "prices": [
+        {
+          "date": "2026-10-27",
+          "price": 9368.45
+        },
+        {
+          "date": "2026-10-28",
+          "price": 9606.42
+        },
+        {
+          "date": "2026-10-29",
+          "price": 9605.53
+        }
+      ]
+    },
+    {
+      "crop": "Onion",
+      "group": "Vegetables",
+      "prices": [
+        {
+          "date": "2026-10-27",
+          "price": 3510.16
+        },
+        {
+          "date": "2026-10-28",
+          "price": 3533.77
+        },
+        {
+          "date": "2026-10-29",
+          "price": 3452.71
+        }
+      ]
+    },
+    {
+      "crop": "Potato",
+      "group": "Vegetables",
+      "prices": [
+        {
+          "date": "2026-10-27",
+          "price": 1103.49
+        },
+        {
+          "date": "2026-10-28",
+          "price": 1097.13
+        },
+        {
+          "date": "2026-10-29",
+          "price": 1103.08
+        }
+      ]
+    },
+    {
+      "crop": "Tomato",
+      "group": "Vegetables",
+      "prices": [
+        {
+          "date": "2026-10-27",
+          "price": 1963.47
+        },
+        {
+          "date": "2026-10-28",
+          "price": 2001.18
+        },
+        {
+          "date": "2026-10-29",
+          "price": 1944.79
+        }
+      ]
+    }
+  ]
+}

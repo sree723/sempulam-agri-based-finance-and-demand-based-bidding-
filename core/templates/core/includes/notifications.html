@@ -1,0 +1,16 @@
+{% if notifications %}
+<section class="dashboard-alerts" aria-label="Unread notifications">
+    <div class="dashboard-alerts-heading"><div><span class="sd-overline">IMPORTANT UPDATES</span><h2>Announcements for you</h2></div><span class="dashboard-alert-count">{{ notifications|length }} new</span></div>
+    <div class="dashboard-alert-list">
+        {% for notification in notifications %}
+        <article class="dashboard-alert-card">
+            {% if notification.target_url %}<a class="dashboard-alert-open" href="{% url 'mark_notification_read' notification.id %}">{% else %}<div class="dashboard-alert-open">{% endif %}
+                <span class="dashboard-alert-mark" aria-hidden="true">&#10022;</span>
+                <div class="dashboard-alert-copy"><div class="dashboard-alert-meta"><strong>{{ notification.title }}</strong><time>{{ notification.created_at|date:"d M Y, g:i A" }}</time></div><p>{{ notification.message }}</p>{% if notification.target_url %}<span class="dashboard-alert-action">Open details &rarr;</span>{% endif %}</div>
+            {% if notification.target_url %}</a>{% else %}</div>{% endif %}
+            <form method="POST" action="{% url 'mark_notification_read' notification.id %}">{% csrf_token %}<button type="submit" aria-label="Mark {{ notification.title }} as read">Mark read</button></form>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}

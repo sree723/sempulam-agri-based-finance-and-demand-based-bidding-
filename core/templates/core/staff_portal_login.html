@@ -1,0 +1,17 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff sign in | Sempulam</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=28">
+</head>
+<body>
+<main class="auth-page"><section class="auth-card staff-login-card">
+    <a class="auth-logo" href="{% url 'home' %}">SEMPULAM</a><span class="step-indicator">STAFF ONLY</span><h1>Staff sign in</h1><p class="auth-subtitle">Enter a staff username and password to open request reviews. Being signed in elsewhere in Sempulam does not unlock this page.</p>
+    {% if error %}<div class="login-error">{{ error }}</div>{% endif %}
+    <form method="POST">{% csrf_token %}<div class="form-group"><label for="username">Username</label><input id="username" name="username" autocomplete="username" required></div><div class="form-group"><label for="password">Password</label><input id="password" type="password" name="password" autocomplete="current-password" required></div><button class="auth-btn" type="submit">Sign in to staff portal</button></form>
+    <p class="register-link"><a href="{% url 'home' %}">Back home</a></p>
+</section></main>
+<script src="/static/core/language.js?v=3" defer></script>
+</body></html>

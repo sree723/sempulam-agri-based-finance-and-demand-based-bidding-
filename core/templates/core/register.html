@@ -8,22 +8,25 @@
 
     <title>Register | Sempulam</title>
 
-<link rel="stylesheet" href="{% static 'core/style.css' %}"></head>
+<link rel="stylesheet" href="{% static 'core/style.css' %}?v=28"></head>
 <body>
-
-    <h1>Sempulam Farmer Registration</h1>
-
-    <form method="POST">
-
-        {% csrf_token %}
-
-        {{ form.as_p }}
-
-        <button type="submit">
-            Register Farmer
-        </button>
-
-    </form>
-
+<main class="form-page">
+    <section class="form-container form-card">
+        <header class="form-header">
+            <a class="form-brand" href="{% url 'home' %}">SEMPULAM</a>
+            <div class="step-indicator">FARMER · STEP 1 OF 3</div>
+            <h1>Start with your story.</h1>
+            <p>Set up your farmer profile with your contact details, Aadhaar card, and photo. You’ll add your land and crop plan next.</p>
+        </header>
+        {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors }}</div>{% endif %}
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="form-fields">{{ form.as_p }}</div>
+            <button type="submit" class="form-submit">Save profile and continue <span>→</span></button>
+        </form>
+        <footer class="form-footer"><p>Already registered? <a href="{% url 'farmer_login' %}">Sign in to your account</a></p><a href="{% url 'home' %}">← Back to Sempulam</a></footer>
+    </section>
+</main>
+    <script src="/static/core/language.js?v=3" defer></script>
 </body>
 </html>

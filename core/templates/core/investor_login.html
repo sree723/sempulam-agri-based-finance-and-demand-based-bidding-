@@ -13,7 +13,7 @@
     <title>Investor Login | Sempulam</title>
 
     <link rel="stylesheet"
-          href="{% static 'core/style.css' %}">
+          href="{% static 'core/style.css' %}?v=28">
 
 </head>
 
@@ -21,7 +21,7 @@
 
 <div class="form-page">
 
-    <div class="form-container">
+    <div class="form-container form-card">
 
         <div class="form-header">
 
@@ -110,10 +110,16 @@
 
         </div>
 
+        <div class="register-link">
+            Farming with Sempulam?
+            <a href="{% url 'farmer_login' %}">Farmer sign in</a>
+        </div>
+
     </div>
 
 </div>
 
+    <script src="/static/core/language.js?v=3" defer></script>
 </body>
 
 </html>

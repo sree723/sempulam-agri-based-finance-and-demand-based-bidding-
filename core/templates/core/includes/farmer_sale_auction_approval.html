@@ -1,0 +1,10 @@
+{% if seller_auctions_to_review %}
+<section class="dashboard-section" id="seller-auctions-review">
+    <div class="section-head"><div><span class="sd-overline">JOINT INVESTOR LISTINGS</span><h2>Crop auctions to approve</h2><p>Investor partners need your approval before a joint listing goes to staff review.</p></div></div>
+    <div class="buyer-market-grid">
+    {% for auction in seller_auctions_to_review %}
+        <article class="buyer-bid-card"><div class="proposal-card-head"><div class="proposal-title"><h3>{{ auction.seller_investor.name }} wants to auction {{ auction.crop.crop_name }}</h3><p>{{ auction.quantity_kg|floatformat:0 }} kg from {{ auction.crop.land.location }}</p></div><span class="status-pill">YOUR APPROVAL NEEDED</span></div><div class="proposal-facts"><div><span>Start price</span><strong>INR {{ auction.starting_price_per_kg }}/kg</strong></div><div><span>Minimum increase</span><strong>INR {{ auction.minimum_increment_per_kg }}/kg</strong></div><div><span>Auction start</span><strong>{{ auction.bidding_start|date:"d M Y, g:i A" }} IST</strong></div><div><span>Delivery</span><strong>{{ auction.delivery_date|date:"d M Y" }}</strong></div></div><div class="proposal-actions"><form method="POST" action="{% url 'review_investor_sale_auction' auction.id 'approve' %}">{% csrf_token %}<button class="opportunity-btn" type="submit">Approve joint listing</button></form><form method="POST" action="{% url 'review_investor_sale_auction' auction.id 'decline' %}">{% csrf_token %}<button class="opportunity-btn is-danger" type="submit">Decline</button></form></div></article>
+    {% endfor %}
+    </div>
+</section>
+{% endif %}

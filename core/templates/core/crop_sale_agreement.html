@@ -1,0 +1,91 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if requirement.open_bidding %}Auction sale agreement{% else %}Crop sale agreement{% endif %} | Sempulam</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=28">
+    <style>
+        body.sale-agreement-page { min-height:100vh; margin:0; padding:28px 16px; background:#f2e9d8; color:#342f2b; font-family:Georgia,"Nirmala UI","Latha",serif; }
+        .sale-agreement-toolbar { display:flex; justify-content:space-between; align-items:center; max-width:900px; margin:0 auto 16px; font:14px/1.5 system-ui,sans-serif; }
+        .sale-agreement-toolbar a { color:#7e3837; font-weight:700; }
+        .sale-agreement-toolbar button { padding:10px 16px; border:0; border-radius:7px; background:#873b38; color:white; font-weight:700; cursor:pointer; }
+        .sale-agreement { max-width:900px; margin:0 auto; padding:clamp(26px,5vw,58px); border:1px solid #d2bda0; background:#fffaf0; box-shadow:0 12px 35px rgba(62,47,37,.12); }
+        .sale-agreement-kicker { color:#9a5140; font:750 12px/1.4 system-ui,sans-serif; letter-spacing:1.5px; text-transform:uppercase; }
+        .sale-agreement h1 { margin:10px 0 8px; color:#563d36; font-size:clamp(30px,5vw,44px); }
+        .sale-agreement-intro { color:#6a5a4e; font:15px/1.7 system-ui,sans-serif; }
+        .sale-agreement-ref { margin:24px 0; padding:15px 18px; border-left:4px solid #bc8147; background:#f5ead6; font:14px/1.7 system-ui,sans-serif; }
+        .sale-agreement h2 { margin:28px 0 12px; color:#733f39; font-size:22px; }
+        .sale-agreement-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+        .sale-agreement-fact,.sale-agreement-party { padding:15px; border:1px solid #e3d5c0; border-radius:8px; background:#fffdf8; }
+        .sale-agreement-fact span,.sale-agreement-party h3 { display:block; margin:0 0 6px; color:#7d6a5c; font:700 12px/1.4 system-ui,sans-serif; }
+        .sale-agreement-fact strong,.sale-agreement-party p { color:#38312c; font:600 15px/1.6 system-ui,sans-serif; }
+        .sale-agreement-party p { margin:3px 0; font-weight:400; }
+        .sale-agreement-terms { margin-top:24px; padding-top:18px; border-top:1px solid #ddcbb0; color:#655449; font:14px/1.8 system-ui,sans-serif; }
+        .sale-agreement-note { margin-top:20px; padding:13px 15px; background:#f6eedf; color:#69594d; font:13px/1.7 system-ui,sans-serif; }
+        @media(max-width:620px) { .sale-agreement-grid { grid-template-columns:1fr; } .sale-agreement-toolbar { align-items:flex-start; gap:12px; } }
+        @media print { body.sale-agreement-page { padding:0; background:white; } .sale-agreement-toolbar { display:none; } .sale-agreement { border:0; box-shadow:none; } }
+    </style>
+</head>
+<body class="sale-agreement-page">
+    <div class="sale-agreement-toolbar">
+        <a href="{{ dashboard_url }}">← Back to workspace</a>
+        <button type="button" onclick="window.print()">Print / Save as PDF</button>
+    </div>
+    <main class="sale-agreement">
+        <span class="sale-agreement-kicker">Sempulam · Direct crop sale record</span>
+        <h1>{% if requirement.open_bidding %}Auction sale agreement{% else %}Crop sale agreement{% endif %}</h1>
+        <p class="sale-agreement-intro">This document records the buyer’s acceptance of the supplier’s crop offer and the agreed sale details.</p>
+        <div class="sale-agreement-ref">
+            <strong>Agreement reference:</strong> SP-BID-{{ bid.id }}<br>
+            <strong>Accepted:</strong> {% if accepted_at %}{{ accepted_at|date:"l, d F Y · g:i A T" }}{% else %}Acceptance time not recorded for this earlier offer{% endif %}
+        </div>
+
+        <h2>Accepted crop and price</h2>
+        <div class="sale-agreement-grid">
+            <div class="sale-agreement-fact"><span>Crop and variety</span><strong>{{ requirement.crop_name }}{% if requirement.variety %} · {{ requirement.variety }}{% endif %}</strong></div>
+            <div class="sale-agreement-fact"><span>Accepted quantity</span><strong>{{ bid.quantity_kg|floatformat:2 }} kg</strong></div>
+            <div class="sale-agreement-fact"><span>Accepted price</span><strong>INR {{ bid.price_per_kg|floatformat:2 }} per kg</strong></div>
+            <div class="sale-agreement-fact"><span>Total sale value</span><strong>INR {{ total_value|floatformat:2 }}</strong></div>
+            <div class="sale-agreement-fact"><span>Delivery date</span><strong>{{ requirement.delivery_date|date:"d F Y" }}</strong></div>
+            <div class="sale-agreement-fact"><span>Delivery location</span><strong>{{ requirement.delivery_location }}, {{ requirement.district }}, {{ requirement.state }}</strong></div>
+            {% if requirement.open_bidding %}<div class="sale-agreement-fact"><span>Auction window (IST)</span><strong>{{ requirement.bidding_start|date:"d M Y, g:i A" }} – {{ requirement.bidding_deadline|date:"d M Y, g:i A" }}</strong></div>{% endif %}
+        </div>
+
+        <h2>Parties</h2>
+        <div class="sale-agreement-grid">
+            <section class="sale-agreement-party">
+                <h3>Buyer</h3>
+                <p><strong>{{ buyer.business_name|default:buyer.name }}</strong></p>
+                <p>Contact: {{ buyer.name }}</p>
+                <p>Phone: {{ buyer.phone }}</p>
+                <p>Email: {{ buyer.email }}</p>
+                <p>Address: {{ buyer.address|linebreaksbr }}</p>
+            </section>
+            <section class="sale-agreement-party">
+                <h3>Farmer / supplier</h3>
+                <p><strong>{{ farmer.name }}</strong></p>
+                <p>Phone: {{ farmer.phone }}</p>
+                <p>Email: {{ farmer.email }}</p>
+                <p>Address: {{ farmer.address|linebreaksbr }}</p>
+                {% if bid.crop %}<p>Farm: {{ bid.crop.land.location }}, {{ bid.crop.land.district }}, {{ bid.crop.land.state }}</p>{% endif %}
+            </section>
+            {% if investor %}<section class="sale-agreement-party">
+                <h3>Investor partner</h3>
+                <p><strong>{{ investor.name }}</strong></p>
+                <p>Phone: {{ investor.phone }}</p>
+                <p>Email: {{ investor.email }}</p>
+                <p>Address: {{ investor.address|linebreaksbr }}</p>
+            </section>{% endif %}
+        </div>
+
+        <div class="sale-agreement-terms">
+            <strong>Offer message and delivery terms</strong><br>
+            {% if bid.message %}{{ bid.message|linebreaksbr }}{% else %}The parties will coordinate crop quality, weighing, transport, and payment directly using the contact details above.{% endif %}
+        </div>
+        <p class="sale-agreement-note">The buyer accepted this offer through Sempulam on the date and time shown above. Keep a copy for your records and confirm payment and delivery arrangements directly with the other parties.</p>
+    </main>
+<script src="/static/core/language.js?v=3" defer></script>
+</body>
+</html>

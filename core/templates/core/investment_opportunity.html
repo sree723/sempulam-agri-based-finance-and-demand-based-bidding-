@@ -1,224 +1,72 @@
 {% load static %}
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>{{ crop.crop_name }} | Sempulam</title>
-
-    <link rel="stylesheet"
-          href="{% static 'core/style.css' %}">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ crop.crop_name }} opportunity | Sempulam</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=28">
 </head>
-
 <body>
+<header class="workflow-nav">
+    <a href="{% url 'home' %}" class="workflow-brand"><span class="workflow-brand-mark"><img src="{% static 'core/images/rain-soil.svg' %}" alt=""></span> SEMPULAM</a>
+    <nav class="workflow-nav-links">
+        {% if investor %}<a href="{% url 'investor_dashboard' %}">My dashboard</a><a href="{% url 'user_logout' %}">Log out</a>{% else %}<a href="{% url 'investor_login' %}">Investor sign in</a>{% endif %}
+    </nav>
+</header>
+<main class="dashboard-container opportunity-page">
+    <a class="page-back" href="{% if investor %}{% url 'investor_dashboard' %}{% else %}{% url 'home' %}{% endif %}">&larr; Back</a>
+    <article class="crop-opportunity">
+        <header class="crop-opportunity-hero"><div><span class="sd-eyebrow">FARMER CROP PLAN</span><h1>{{ crop.crop_name }}{% if crop.variety %} · {{ crop.variety }}{% endif %}</h1><p>Shared by {{ crop.land.farmer.name }} · {{ crop.land.location }}, {{ crop.land.district }}</p></div></header>
+        <div class="crop-opportunity-body">
+            <h2 class="section-title">The opportunity</h2>
+            {% if crop.investment_description %}<p class="opportunity-message">{{ crop.investment_description|linebreaksbr }}</p>{% else %}<p class="opportunity-message">Support this farmer's cultivation plan and discuss a partnership that works for both sides.</p>{% endif %}
+            <div class="opportunity-details">
+                <div class="info-box"><span class="info-label">Funding needed</span><span class="info-value">INR {{ crop.investment_required }}</span></div>
+                <div class="info-box"><span class="info-label">Cultivation period</span><span class="info-value">{{ crop.cultivation_duration_months }} months</span></div>
+                <div class="info-box"><span class="info-label">Farmer's proposed share</span><span class="info-value">{{ crop.farmer_profit_share }}%</span></div>
+                <div class="info-box"><span class="info-label">Investor's proposed share</span><span class="info-value">{{ crop.investor_profit_share }}%</span></div>
+                <div class="info-box"><span class="info-label">Cultivation area</span><span class="info-value">{{ crop.cultivation_area }} acres</span></div>
+                <div class="info-box"><span class="info-label">Expected harvest</span><span class="info-value">{{ crop.expected_harvest_date|date:"d M Y" }}</span></div>
+                <div class="info-box"><span class="info-label">Expected quantity</span><span class="info-value">{{ crop.expected_quantity }}</span></div>
+                <div class="info-box"><span class="info-label">Expected selling price</span><span class="info-value">INR {{ crop.expected_selling_price }}</span></div>
+                {% if crop.price_forecast %}<div class="info-box"><span class="info-label">Estimated harvest price</span><span class="info-value">INR {{ crop.price_forecast.min_price|floatformat:0 }}–{{ crop.price_forecast.max_price|floatformat:0 }} / quintal</span></div><div class="info-box"><span class="info-label">Estimated gross sales</span><span class="info-value">INR {{ crop.gross_sales_estimate.min_total|floatformat:0 }}–{{ crop.gross_sales_estimate.max_total|floatformat:0 }}</span></div>{% endif %}
+                <div class="info-box"><span class="info-label">Land and soil</span><span class="info-value">{{ crop.land.area_acres }} acres · {{ crop.land.soil_type }}</span></div>
+            </div>
+            {% if crop.price_forecast %}<p class="opportunity-message">This is a rough model estimate from historical prices through {{ crop.price_forecast.model_date_range.1 }}. Recent held-out test error averaged INR {{ crop.price_forecast.mae_min|floatformat:0 }}–{{ crop.price_forecast.mae_max|floatformat:0 }} per quintal. The displayed range adds that average error as a caution margin; it is not a confidence interval. Gross sales are before cultivation, transport, and selling costs, so they are not profit or a guaranteed investor return.</p>{% endif %}
 
-<div class="dashboard-container">
-
-    <div class="dashboard-header">
-
-        <div>
-
-            <div class="brand">
-                Sempulam
+            <h2 class="section-title">About the farmer</h2>
+            <div class="profile-card">
+                {% if crop.land.farmer.farmer_photo %}<img class="profile-photo" src="{{ crop.land.farmer.farmer_photo.url }}" alt="Photo of {{ crop.land.farmer.name }}">{% else %}<div class="profile-avatar">{{ crop.land.farmer.name|first|upper }}</div>{% endif %}
+                <div class="profile-copy"><strong>{{ crop.land.farmer.name }}</strong><span>{{ crop.land.farmer.address }}</span></div>
+                <div class="profile-detail"><span>FARM LOCATION</span><strong>{{ crop.land.location }}, {{ crop.land.state }}</strong></div>
             </div>
 
-            <h1 class="dashboard-title">
-                Investment Opportunity
-            </h1>
-
-            <p class="dashboard-subtitle">
-                Explore this agricultural investment opportunity.
-            </p>
-
+            {% if investor and not existing_request %}
+            <form class="opportunity-form" method="POST" action="{% url 'send_investment_request' crop.id %}">
+                {% csrf_token %}
+                <h2 class="section-title">Send a proposal</h2>
+                <p class="opportunity-message">Suggest an investment and profit split. The farmer can accept, decline, or send a counter-offer.</p>
+                <label>Investment amount (INR)<input type="number" min="1" step="0.01" name="investment_amount" required></label>
+                <label>Your requested profit share (%)<input type="number" min="0" max="100" step="0.01" name="requested_investor_share" value="{{ crop.investor_profit_share }}" required></label>
+                <label>Farmer profit share (%)<input type="number" min="0" max="100" step="0.01" name="requested_farmer_share" value="{{ crop.farmer_profit_share }}" required></label>
+                <div></div>
+                <fieldset><legend>Requirements for the farmer</legend>
+                    <label><input type="checkbox" name="site_inspection_required" value="yes"> Request a site inspection</label>
+                    <label><input type="checkbox" name="profit_sharing_details_required" value="yes"> Request more profit-sharing details</label>
+                </fieldset>
+                <label>Other requirements<textarea name="investor_requirements" rows="3" placeholder="Add any other conditions or questions..."></textarea></label>
+                <label>Your message<textarea name="message" rows="3" placeholder="Introduce yourself and tell the farmer what matters to you..."></textarea></label>
+                <button type="submit" class="opportunity-btn">Send proposal <span>&rarr;</span></button>
+            </form>
+            {% elif existing_request %}
+                <div class="dashboard-notice">You already sent a proposal for this crop. Track its progress from your investor dashboard.</div>
+            {% elif not investor %}
+                <div class="dashboard-notice">Sign in as an investor to send a proposal. <a href="{% url 'investor_login' %}">Investor sign in</a></div>
+            {% endif %}
         </div>
-
-    </div>
-
-
-    <div class="farmer-card">
-
-        <div class="farmer-header">
-
-            <div>
-
-                <h2 class="farmer-name">
-                    {{ crop.crop_name }}
-                </h2>
-
-                <p class="farmer-contact">
-                    Farmer: {{ crop.land.farmer.name }}
-                </p>
-
-            </div>
-
-        </div>
-
-
-        <h3 class="section-title">
-            Farmer Details
-        </h3>
-
-        <div class="land-info">
-
-            <div class="info-box">
-                <span class="info-label">Farmer</span>
-                <span class="info-value">
-                    {{ crop.land.farmer.name }}
-                </span>
-            </div>
-
-            <div class="info-box">
-                <span class="info-label">Location</span>
-                <span class="info-value">
-                    {{ crop.land.location }}
-                </span>
-            </div>
-
-            <div class="info-box">
-                <span class="info-label">District</span>
-                <span class="info-value">
-                    {{ crop.land.district }}
-                </span>
-            </div>
-
-            <div class="info-box">
-                <span class="info-label">State</span>
-                <span class="info-value">
-                    {{ crop.land.state }}
-                </span>
-            </div>
-
-        </div>
-
-
-        <h3 class="section-title">
-            Land & Cultivation Details
-        </h3>
-
-        <div class="land-info">
-
-            <div class="info-box">
-                <span class="info-label">Total Land</span>
-                <span class="info-value">
-                    {{ crop.land.area_acres }} acres
-                </span>
-            </div>
-
-            <div class="info-box">
-                <span class="info-label">Soil Type</span>
-                <span class="info-value">
-                    {{ crop.land.soil_type }}
-                </span>
-            </div>
-
-            <div class="info-box">
-                <span class="info-label">Cultivation Area</span>
-                <span class="info-value">
-                    {{ crop.cultivation_area }} acres
-                </span>
-            </div>
-
-            <div class="info-box">
-                <span class="info-label">Crop Variety</span>
-                <span class="info-value">
-                    {{ crop.variety }}
-                </span>
-            </div>
-
-        </div>
-
-
-        <h3 class="section-title">
-            Expected Production
-        </h3>
-
-        <div class="land-info">
-
-            <div class="info-box">
-                <span class="info-label">
-                    Expected Quantity
-                </span>
-
-                <span class="info-value">
-                    {{ crop.expected_quantity }}
-                </span>
-            </div>
-
-            <div class="info-box">
-                <span class="info-label">
-                    Expected Selling Price
-                </span>
-
-                <span class="info-value">
-                    ₹{{ crop.expected_selling_price }}
-                </span>
-            </div>
-
-            <div class="info-box">
-                <span class="info-label">
-                    Expected Harvest
-                </span>
-
-                <span class="info-value">
-                    {{ crop.expected_harvest_date }}
-                </span>
-            </div>
-
-        </div>
-
-
-        <form
-    method="POST"
-    action="{% url 'send_investment_request' crop.id %}"
->
-
-    {% csrf_token %}
-
-    <h3 class="section-title">
-        Contact Farmer
-    </h3>
-
-    <p class="dashboard-subtitle">
-        Send a message to the farmer expressing your interest
-        in this agricultural opportunity.
-    </p>
-
-    <textarea
-        name="message"
-        placeholder="Write a message to the farmer..."
-        rows="5"
-        style="
-            width: 100%;
-            padding: 14px;
-            margin-top: 15px;
-            border: 1px solid #dfe7dc;
-            border-radius: 10px;
-            resize: vertical;
-            font-family: inherit;
-            font-size: 14px;
-        "
-    ></textarea>
-
-    <button
-        type="submit"
-        class="opportunity-btn"
-    >
-        Send Investment Request
-    </button>
-
-</form>
-
-    </div>
-
-</div>
-
+    </article>
+</main>
+    <script src="/static/core/language.js?v=3" defer></script>
 </body>
-
 </html>

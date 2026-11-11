@@ -1,0 +1,11 @@
+{% if verification_profile %}
+<section class="dashboard-notice account-verification-notice status-{{ verification_profile.verification_status }}" role="status">
+    {% if verification_profile.verification_status == "verified" %}
+        <strong>Identity verified</strong><span>Staff reviewed your document. Your account can use posting, bidding, and deal actions.</span>
+    {% elif verification_profile.verification_status == "needs_update" %}
+        <strong>Document update needed</strong><span>{{ verification_profile.verification_note }}</span><a class="text-link" href="{% url 'account_verification_update' %}">Submit an updated document</a>
+    {% else %}
+        <strong>Identity review pending</strong><span>Your account is available while staff reviews your submitted document. Posting, bidding, and accepting deals unlock after verification.</span>
+    {% endif %}
+</section>
+{% endif %}

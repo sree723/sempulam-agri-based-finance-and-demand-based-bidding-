@@ -1,122 +1,268 @@
 {% load static %}
-
 <!DOCTYPE html>
-
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-```
-<title>Sempulam | Agricultural Partnership</title>
-
-<link rel="stylesheet" href="{% static 'core/style.css' %}">
-```
-
+    <title>Sempulam | Growing together</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=28">
 </head>
-
-<body>
-
-```
+<body class="home-page">
 <nav class="navbar">
-    <div class="logo">SEMPULAM</div>
-
-    <div class="nav-links">
-        <a href="#">Home</a>
-        <a href="#">How It Works</a>
-        <a href="#">About</a>
-        <a href="#">Contact</a>
+    <a class="logo" href="{% url 'home' %}"><span class="brand-mark"><img src="{% static 'core/images/rain-soil.svg' %}" alt=""></span> SEMPULAM</a>
+    <div class="nav-links"><a href="{% url 'buyer_marketplace' %}">Buyer requests</a><a href="{% url 'seller_auction_marketplace' %}">Crop auctions</a><a href="#how-it-works">How it works</a><a href="#mission">Our mission</a></div>
+    <div class="home-nav-actions">
+        <a href="{% url 'investor_login' %}" class="investor-signin">Investor sign in</a>
+        <a href="{% url 'farmer_login' %}" class="login-btn">Sign in <span>↗</span></a>
     </div>
-
-    <!-- Login will later open Farmer / Investor choice -->
-    <a href="/login/" class="login-btn">
-        Login
-    </a>
 </nav>
 
-
-<section class="hero">
-
-    <div class="hero-content">
-
-        <p class="tagline">
-            DEMAND DRIVEN AGRICULTURAL PARTNERSHIP
-        </p>
-
-        <h1>
-            Growing Together.<br>
-            Investing in Agriculture.
-        </h1>
-
-        <p class="description">
-            Sempulam connects farmers with investors,
-            helping transform agricultural opportunities
-            into sustainable partnerships.
-        </p>
-
-        <div class="hero-buttons">
-
-            <!-- Farmer goes to LOGIN first -->
-            <a href="{% url 'farmer_login' %}" class="primary-btn">
-                I'm a Farmer
-            </a>
-
-            <!-- Investor goes to REGISTRATION -->
-            <a href="{% url 'investor_register' %}" class="secondary-btn">
-    I'm an Investor
-</a>
-
+<main>
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-kicker"><span class="hero-kicker-dot"></span> A better way to grow together</div>
+            <h1>Good things<br>grow <em>together.</em></h1>
+            <p class="description">A place where farmers find the support to grow, and investors discover meaningful opportunities in agriculture.</p>
+            <div class="hero-buttons">
+                <a href="{% url 'farmer_login' %}" class="primary-btn">I'm a farmer <span>→</span></a>
+                <a href="{% url 'buyer_register' %}" class="secondary-btn">I'm a buyer <span>↗</span></a>
+                <a href="{% url 'investor_register' %}" class="secondary-btn">I'm an investor <span>↗</span></a>
+            </div>
+            <div class="hero-proof"><span class="proof-avatars"><i>F</i><i>I</i><i>+</i></span><span>Rooted in trust. Built for growth.</span></div>
         </div>
+        <figure class="hero-art">
+            <img src="{% static 'core/images/farm-field.jpg' %}" alt="Rows of green crops growing in a field">
+            <figcaption class="hero-art-caption"><span>GROWN WITH PURPOSE</span><strong>From the soil,<br>for the future.</strong></figcaption>
+        </figure>
+        <div class="hero-side-note">AGRICULTURE · PARTNERSHIP · POSSIBILITY</div>
+    </section>
 
-    </div>
-
-</section>
-
-
-<section class="features">
-
-    <h2>How Sempulam Works</h2>
-
-    <div class="feature-container">
-
-        <div class="feature-card">
-            <h3>01</h3>
-            <h4>Register Land</h4>
-            <p>
-                Farmers provide their land and cultivation details.
-            </p>
+    <section class="home-name-story" aria-labelledby="name-story-title">
+        <div class="home-name-story-mark" aria-hidden="true">செம்<br>புலம்</div>
+        <div class="home-name-story-copy">
+            <span class="section-kicker">THE MEANING BEHIND SEMPULAM</span>
+            <h2 id="name-story-title">A name born from <em>red earth and rain.</em></h2>
+            <blockquote lang="ta">செம்புலப் பெயல் நீர் போல<br>அன்புடை நெஞ்சம் தாம் கலந்தனவே.</blockquote>
+            <p class="home-name-story-meaning">“Like rainwater mingling with red earth, loving hearts became one.”</p>
+            <p class="home-name-story-origin"><strong>செம்புலம்</strong> means red earth. Our name is inspired by this verse from <em>Kurunthogai 40</em>, attributed to the Sangam poet செம்புலப்பெயனீரார். For Sempulam, it reflects farmers, investors, and buyers coming together through the land.</p>
         </div>
+        <span class="home-name-story-number" aria-hidden="true">40</span>
+    </section>
 
-        <div class="feature-card">
-            <h3>02</h3>
-            <h4>Select Crop</h4>
-            <p>
-                Farmers select the crop they plan to cultivate.
-            </p>
+    {% if rice_auctions %}<section class="home-auction-announcements" aria-labelledby="auction-announcements-title"><div class="home-auction-heading"><div><span class="section-kicker">SEMPULAM OPEN BIDDING</span><h2 id="auction-announcements-title">Upcoming rice auctions</h2><p>See the rice variety, auction time, and delivery details before the bidding opens.</p></div><a href="{% url 'buyer_marketplace' %}" class="home-auction-link">View all buyer requests <span>&rarr;</span></a></div><div class="home-auction-grid">{% for auction in rice_auctions %}<article class="home-auction-card"><div class="home-auction-card-top">{% if auction.bidding_start <= auction_now %}<span class="home-auction-state is-live">BIDDING OPEN</span>{% else %}<span class="home-auction-state">SCHEDULED</span>{% endif %}<span class="home-auction-crop">{{ auction.crop_name }}{% if auction.variety %} · {{ auction.variety }}{% endif %}</span></div><h3>{{ auction.buyer.business_name|default:auction.buyer.name }}</h3><p>{{ auction.quantity_kg|floatformat:0 }} kg needed · {{ auction.delivery_location }}, {{ auction.district }}</p><div class="home-auction-time"><div><span>Starts</span><strong>{{ auction.bidding_start|date:"D, d M Y · g:i A" }}</strong></div><div><span>Closes</span><strong>{{ auction.bidding_deadline|date:"D, d M Y · g:i A" }}</strong></div></div><a href="{% url 'auction_room' auction.id %}" class="home-auction-enter">See auction details <span>&rarr;</span></a></article>{% endfor %}</div></section>{% endif %}
+
+    <section class="home-price-trends" aria-labelledby="price-trends-title">
+        <div class="price-trends-heading">
+            <div><span class="section-kicker">XGBOOST PRICE FORECAST</span><h2 id="price-trends-title">A view of prices ahead.</h2><p>Crops with available model forecasts appear first.</p></div>
+            <div class="price-trend-controls"><button type="button" id="crop-prev" aria-label="Previous crop">&#8592;</button><span id="crop-position" aria-live="polite"></span><button type="button" id="crop-next" aria-label="Next crop">&#8594;</button></div>
         </div>
+        <article class="price-chart-card">
+            <div class="price-chart-title"><div><span class="price-feed-status"><i></i><b id="price-feed-label">MODEL FORECAST</b></span><span id="price-crop-group" class="price-crop-group"></span><h3 id="price-crop-name"></h3></div><strong id="price-latest-value"></strong></div>
+            <div class="price-market-stats"><div><span>Forecast high</span><strong id="price-high"></strong></div><div><span>Forecast low</span><strong id="price-low"></strong></div><div><span>Jan-Nov change</span><strong id="price-change"></strong></div></div>
+            <p id="price-change-summary" class="price-change-summary" aria-live="polite"></p>
+            <div class="price-chart-wrap"><canvas id="crop-price-chart" role="img" aria-label="Crop price line chart"></canvas></div>
+            <div class="price-chart-footnote" id="price-feed-note">INR per quintal. Model estimates, not live prices. The shaded area uses held-out model error as a caution range.</div>
+        </article>
+    </section>
+    {{ price_snapshot|json_script:"price-snapshot-data" }}
+    <script>
+    (() => {
+        const snapshot = JSON.parse(document.getElementById("price-snapshot-data").textContent);
+        const items = snapshot.prices;
+        if (!items.length) return;
+        const canvas = document.getElementById("crop-price-chart");
+        const context = canvas.getContext("2d");
+        const name = document.getElementById("price-crop-name");
+        const group = document.getElementById("price-crop-group");
+        const latest = document.getElementById("price-latest-value");
+        const highValue = document.getElementById("price-high");
+        const lowValue = document.getElementById("price-low");
+        const changeValue = document.getElementById("price-change");
+        const feedLabel = document.getElementById("price-feed-label");
+        const feedNote = document.getElementById("price-feed-note");
+        const summary = document.getElementById("price-change-summary");
+        const position = document.getElementById("crop-position");
+        let index = 0;
+        let selectedPrices = [];
 
-        <div class="feature-card">
-            <h3>03</h3>
-            <h4>Create Opportunity</h4>
-            <p>
-                Farmers specify their investment requirement
-                and expected production.
-            </p>
+        function drawChart(prices) {
+            const rect = canvas.getBoundingClientRect();
+            const ratio = window.devicePixelRatio || 1;
+            canvas.width = Math.max(1, rect.width * ratio);
+            canvas.height = Math.max(1, rect.height * ratio);
+            context.setTransform(ratio, 0, 0, ratio, 0, 0);
+            const width = rect.width;
+            const height = rect.height;
+            const pad = {left: 66, right: 18, top: 18, bottom: 42};
+            const plotWidth = width - pad.left - pad.right;
+            const plotHeight = height - pad.top - pad.bottom;
+            const valid = prices.filter(point => Number.isFinite(point.price));
+            context.clearRect(0, 0, width, height);
+            if (!valid.length) return;
+
+            let min = Math.min(...valid.map(point => point.low));
+            let max = Math.max(...valid.map(point => point.high));
+            const spread = max - min || Math.max(100, max * 0.08);
+            min = Math.max(0, min - spread * 0.12);
+            max += spread * 0.12;
+            const y = value => pad.top + (max - value) / (max - min) * plotHeight;
+            const x = pointIndex => pad.left + plotWidth * pointIndex / Math.max(1, valid.length - 1);
+
+            context.font = "11px Arial, sans-serif";
+            context.textAlign = "right";
+            context.textBaseline = "middle";
+            for (let tick = 0; tick <= 4; tick++) {
+                const value = min + (max - min) * tick / 4;
+                const yPos = pad.top + plotHeight - plotHeight * tick / 4;
+                context.strokeStyle = "#e8eee5";
+                context.lineWidth = 1;
+                context.beginPath();
+                context.moveTo(pad.left, yPos);
+                context.lineTo(width - pad.right, yPos);
+                context.stroke();
+                context.fillStyle = "#758273";
+                context.fillText(Math.round(value).toLocaleString("en-IN"), pad.left - 9, yPos);
+            }
+
+            context.beginPath();
+            valid.forEach((point, pointIndex) => context.lineTo(x(pointIndex), y(point.high)));
+            for (let pointIndex = valid.length - 1; pointIndex >= 0; pointIndex--) {
+                context.lineTo(x(pointIndex), y(valid[pointIndex].low));
+            }
+            context.closePath();
+            context.fillStyle = "rgba(181, 91, 62, 0.14)";
+            context.fill();
+
+            const netChange = valid[valid.length - 1].price - valid[0].price;
+            const lineColor = netChange >= 0 ? "#b85b3e" : "#7f3547";
+            context.strokeStyle = lineColor;
+            context.lineWidth = 3;
+            context.lineJoin = "round";
+            context.lineCap = "round";
+            context.beginPath();
+            valid.forEach((point, pointIndex) => {
+                if (pointIndex === 0) context.moveTo(x(pointIndex), y(point.price));
+                else context.lineTo(x(pointIndex), y(point.price));
+            });
+            context.stroke();
+            valid.forEach((point, pointIndex) => {
+                context.beginPath();
+                context.arc(x(pointIndex), y(point.price), 4, 0, Math.PI * 2);
+                context.fillStyle = lineColor;
+                context.fill();
+                context.fillStyle = "#758273";
+                context.textAlign = "center";
+                context.textBaseline = "top";
+                context.fillText(new Date(point.date + "T00:00:00").toLocaleDateString("en-IN", {month: "short"}), x(pointIndex), height - pad.bottom + 13);
+            });
+        }
+
+        function renderForecast(item, data) {
+            const prices = data.prices;
+            const valid = prices.filter(point => Number.isFinite(point.price));
+            selectedPrices = prices;
+            name.textContent = item.crop;
+            group.textContent = item.group;
+            position.textContent = `${index + 1} / ${items.length}`;
+            feedLabel.textContent = "XGBOOST FORECAST";
+            feedNote.textContent = `INR per quintal. Training data: ${data.model_date_range[0]} to ${data.model_date_range[1]}. Median estimate across represented states. Shaded range adds crop validation error (about INR ${data.mae_min.toLocaleString("en-IN")}?${data.mae_max.toLocaleString("en-IN")}/quintal); it is not a guarantee.`;
+            const latestPoint = valid[valid.length - 1];
+            latest.textContent = latestPoint ? `INR ${latestPoint.price.toLocaleString("en-IN", {maximumFractionDigits: 0})}` : "No forecast";
+            highValue.textContent = valid.length ? `INR ${Math.max(...valid.map(point => point.high)).toLocaleString("en-IN", {maximumFractionDigits: 0})}` : "?";
+            lowValue.textContent = valid.length ? `INR ${Math.min(...valid.map(point => point.low)).toLocaleString("en-IN", {maximumFractionDigits: 0})}` : "?";
+            if (valid.length > 1) {
+                const first = valid[0].price;
+                const change = valid[valid.length - 1].price - first;
+                const percent = first ? change / first * 100 : 0;
+                const direction = change > 0 ? "up" : change < 0 ? "down" : "unchanged";
+                summary.textContent = `The model estimates prices ${direction} ${Math.abs(change).toLocaleString("en-IN", {maximumFractionDigits: 0})} (${Math.abs(percent).toFixed(1)}%) from January to November 2026.`;
+                changeValue.textContent = `${change > 0 ? "+" : ""}${percent.toFixed(1)}%`;
+                changeValue.className = change > 0 ? "is-rising" : change < 0 ? "is-falling" : "";
+            } else {
+                summary.textContent = "No monthly model estimate is available for this crop.";
+                changeValue.textContent = "?";
+                changeValue.className = "";
+            }
+            canvas.setAttribute("aria-label", `${item.crop} monthly model price forecast, INR per quintal`);
+            drawChart(prices);
+        }
+
+        function showItem() {
+            const selectedIndex = index;
+            const item = items[selectedIndex];
+            name.textContent = item.crop;
+            group.textContent = item.group;
+            position.textContent = `${index + 1} / ${items.length}`;
+            feedLabel.textContent = "RUNNING CROP MODEL";
+            latest.textContent = "Loading forecast…";
+            summary.textContent = "Calculating estimates for January–November 2026.";
+            selectedPrices = [];
+            drawChart([]);
+            fetch(`/api/price-forecast-trend/?crop=${encodeURIComponent(item.crop)}`, {headers: {"Accept": "application/json"}})
+                .then(response => response.ok ? response.json() : null)
+                .then(data => {
+                    if (selectedIndex !== index) return;
+                    if (data && data.available && data.prices.length) {
+                        renderForecast(item, data);
+                    } else {
+                        latest.textContent = "Forecast unavailable";
+                        highValue.textContent = lowValue.textContent = changeValue.textContent = "?";
+                        summary.textContent = "This crop has no supported estimate in the trained model.";
+                        feedNote.textContent = "Choose another crop to view its model estimate.";
+                    }
+                })
+                .catch(() => {
+                    if (selectedIndex === index) {
+                        latest.textContent = "Forecast unavailable";
+                        summary.textContent = "The model service could not return an estimate.";
+                    }
+                });
+        }
+
+        document.getElementById("crop-prev").addEventListener("click", () => { index = (index - 1 + items.length) % items.length; showItem(); });
+        document.getElementById("crop-next").addEventListener("click", () => { index = (index + 1) % items.length; showItem(); });
+        window.addEventListener("resize", () => drawChart(selectedPrices));
+        showItem();
+    })();
+    </script>
+
+    <section class="home-buyer-preview dashboard-section">
+        <div class="section-head"><div><span class="section-kicker">BUYER MARKETPLACE</span><h2>What buyers need</h2><p>Approved crop requests from people and businesses looking to buy directly.</p></div><a class="opportunity-btn" href="{% url 'buyer_marketplace' %}">See all requests <span>→</span></a></div>
+        <div class="buyer-market-grid">
+        {% for requirement in buyer_requests %}
+            <article class="buyer-request-card"><div class="buyer-request-head"><div><span class="sd-overline">{{ requirement.buyer.business_name|default:requirement.buyer.name }}</span><h3>{{ requirement.crop_name }}{% if requirement.variety %} · {{ requirement.variety }}{% endif %}</h3><p>{{ requirement.delivery_location }}, {{ requirement.district }}, {{ requirement.state }}</p></div><span class="status-pill">OPEN</span></div><div class="proposal-facts"><div><span>Quantity</span><strong>{{ requirement.quantity_kg|floatformat:0 }} kg</strong></div><div><span>Target price</span><strong>₹{{ requirement.target_price_per_kg }}/kg</strong></div><div><span>Delivery by</span><strong>{{ requirement.delivery_date|date:"d M Y" }}</strong></div></div></article>
+        {% empty %}<div class="empty-state"><h3>No approved requests yet</h3><p>New requests will appear here after staff review.</p></div>{% endfor %}
         </div>
+    </section>
 
-        <div class="feature-card">
-            <h3>04</h3>
-            <h4>Connect With Investors</h4>
-            <p>
-                Investors can discover agricultural
-                opportunities and participate.
-            </p>
+    <section class="home-intro" id="mission">
+        <div><span class="section-kicker">THE SEMPULAM WAY</span><h2>Every harvest begins<br>with a little <em>trust.</em></h2></div>
+        <p>We bring farmers and investors to the same table. Clear proposals, thoughtful conversations, and shared terms help turn a growing idea into a growing partnership.</p>
+    </section>
+
+    <section class="features" id="how-it-works">
+        <div class="features-heading"><div><span class="section-kicker">A SIMPLE JOURNEY</span><h2>Good growth takes<br><em>all of us.</em></h2></div><p>From the first profile to the final agreement, every step stays clear and close to the people who make it happen.</p></div>
+        <div class="feature-container">
+            <article class="feature-card"><span class="feature-number">01</span><div class="feature-icon">⌂</div><h3>Farmers share their story</h3><p>Introduce your farm, land, crop plan, funding needs, and the return you can offer.</p></article>
+            <article class="feature-card"><span class="feature-number">02</span><div class="feature-icon">↗</div><h3>Investors find a fit</h3><p>Explore real opportunities and send a proposal with your terms and requirements.</p></article>
+            <article class="feature-card"><span class="feature-number">03</span><div class="feature-icon">↔</div><h3>Both sides agree</h3><p>Talk through the details, adjust the terms, and confirm when it feels right.</p></article>
+            <article class="feature-card"><span class="feature-number">04</span><div class="feature-icon">✳</div><h3>Grow with clarity</h3><p>Keep a copy of the confirmed agreement and move forward together.</p></article>
         </div>
-
-    </div>
-
-</section>
-```
-
+    </section>
+</main>
+    <section class="home-closing-poem" lang="ta" aria-labelledby="closing-poem-title">
+        <span class="section-kicker">குறுந்தொகை · 40</span>
+        <h2 id="closing-poem-title">செம்புலப் பெயல் நீர் போல</h2>
+        <blockquote>
+            யாயும் ஞாயும் யார் ஆகியரோ?<br>
+            எந்தையும் நுந்தையும் எம்முறைக் கேளிர்?<br>
+            யானும் நீயும் எவ்வழி அறிதும்?<br>
+            செம்புலப் பெயல் நீர் போல<br>
+            அன்புடை நெஞ்சம் தாம் கலந்தனவே.
+        </blockquote>
+        <p>செம்புலமும் பெய்த மழைநீரும் ஒன்றாகக் கலப்பதைப் போல, அன்புடைய இரு நெஞ்சங்களும் இயல்பாக ஒன்றிணைந்தன.</p>
+    </section>
+<footer class="home-footer"><a class="logo" href="{% url 'home' %}"><span class="brand-mark"><img src="{% static 'core/images/rain-soil.svg' %}" alt=""></span> SEMPULAM</a><p>Growing together, one partnership at a time.</p><span>&copy; Sempulam</span></footer>
+    <script src="/static/core/language.js?v=3" defer></script>
 </body>
 </html>

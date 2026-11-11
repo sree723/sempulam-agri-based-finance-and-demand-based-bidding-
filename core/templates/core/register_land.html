@@ -1,96 +1,113 @@
 {% load static %}
-
 <!DOCTYPE html>
-
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-
-```
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Register Land | Sempulam</title>
-
-<link rel="stylesheet" href="{% static 'core/style.css' %}">
-```
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Land | Sempulam</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=28">
 </head>
-
 <body>
-
 <div class="form-page">
-
-```
-<div class="form-container">
-
-    <div class="form-header">
-
-        <div class="form-brand">
-            SEMPULAM
+    <div class="form-container form-card">
+        <div class="form-header">
+            <a class="form-brand" href="{% url 'home' %}">SEMPULAM</a>
+            <div class="step-indicator">STEP 2 OF 3</div>
+            <h1>Register Your Land</h1>
+            <p>Add the land details, choose whether it is owned or leased, and upload the matching proof document.</p>
         </div>
 
-        <div class="step-indicator">
-            STEP 2 OF 3
+        <div class="farmer-summary">
+            <span class="summary-label">FARMER</span>
+            <strong>{{ farmer.name }}</strong>
+            <span>{{ farmer.email }}</span>
         </div>
 
-        <h1>Register Your Land</h1>
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="form-fields">
+                {{ form.as_p }}
+                <button type="button" class="btn-secondary" id="gps-button">Use my current GPS location</button>
+                <p id="gps-status" role="status"></p>
+            </div>
+            <button type="submit" class="form-submit">Save Land &amp; Continue</button>
+        </form>
 
-        <p>
-            Tell us about the land where you plan to cultivate.
-        </p>
-
-    </div>
-
-
-    <div class="farmer-summary">
-
-        <span class="summary-label">
-            FARMER
-        </span>
-
-        <strong>
-            {{ farmer.name }}
-        </strong>
-
-        <span>
-            {{ farmer.email }}
-        </span>
-
-    </div>
-
-
-    <form method="POST" enctype="multipart/form-data">
-
-        {% csrf_token %}
-
-        <div class="form-fields">
-
-            {{ form.as_p }}
-
+        <div class="form-footer">
+            <p>Your land information will be used to create agricultural opportunities on Sempulam.</p>
         </div>
-
-
-        <button type="submit" class="form-submit">
-            Save Land & Continue
-        </button>
-
-    </form>
-
-
-    <div class="form-footer">
-
-        <p>
-            Your land information will be used to create
-            agricultural opportunities on Sempulam.
-        </p>
-
     </div>
-
 </div>
-```
+<script>
+document.getElementById("gps-button").addEventListener("click", function () {
+    const status = document.getElementById("gps-status");
+    if (!navigator.geolocation) {
+        status.textContent = "GPS location is not available in this browser.";
+        return;
+    }
+    status.textContent = "Getting your location...";
+    navigator.geolocation.getCurrentPosition(function (position) {
+        document.getElementById("id_latitude").value = position.coords.latitude.toFixed(6);
+        document.getElementById("id_longitude").value = position.coords.longitude.toFixed(6);
+        status.textContent = "Location added. You can review or edit the coordinates above.";
+    }, function () {
+        status.textContent = "Could not get your location. Allow location access and try again, or enter coordinates manually.";
+    }, { enableHighAccuracy: true, timeout: 10000 });
+});
 
-</div>
+function showUploadPreview(inputId, kind) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    const preview = document.createElement("section");
+    preview.className = "upload-preview";
+    preview.setAttribute("aria-live", "polite");
+    input.closest("p").appendChild(preview);
+    let previousUrl = null;
+    input.addEventListener("change", function () {
+        if (previousUrl) URL.revokeObjectURL(previousUrl);
+        preview.replaceChildren();
+        const file = input.files && input.files[0];
+        if (!file) {
+            preview.classList.remove("is-visible");
+            return;
+        }
+        preview.classList.add("is-visible");
+        previousUrl = URL.createObjectURL(file);
+        const title = document.createElement("strong");
+        title.textContent = kind === "photo" ? "Photo preview" : "Selected land document";
+        const name = document.createElement("p");
+        name.textContent = file.name;
+        preview.append(title, name);
+        if (kind === "photo" && file.type.startsWith("image/")) {
+            const image = document.createElement("img");
+            image.src = previousUrl;
+            image.alt = "Preview of the selected land photo";
+            preview.appendChild(image);
+        }
+        const open = document.createElement("a");
+        open.href = previousUrl;
+        open.target = "_blank";
+        open.rel = "noopener";
+        open.textContent = kind === "photo" ? "Open photo" : "Open document preview";
+        preview.appendChild(open);
+    });
+}
 
+showUploadPreview("id_land_photo", "photo");
+showUploadPreview("id_land_document", "document");
+
+const tenure = document.getElementById("id_tenure_type");
+const documentLabel = document.querySelector('label[for="id_land_document"]');
+if (tenure && documentLabel) {
+    const updateDocumentLabel = () => {
+        documentLabel.textContent = tenure.value === "leased"
+            ? "Lease agreement or landowner permission document"
+            : "Ownership proof (such as patta or title document)";
+    };
+    tenure.addEventListener("change", updateDocumentLabel);
+    updateDocumentLabel();
+}
+</script>
+    <script src="/static/core/language.js?v=3" defer></script>
 </body>
 </html>

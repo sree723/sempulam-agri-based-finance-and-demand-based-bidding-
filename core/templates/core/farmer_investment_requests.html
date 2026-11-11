@@ -1,123 +1,66 @@
-```html
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Investment Requests | Sempulam</title>
-    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+    <title>Investment requests | Sempulam</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=28">
 </head>
 <body>
-
-<div class="dashboard-container">
-
-    <div class="dashboard-header">
-        <div>
-            <div class="brand">Sempulam</div>
-            <h1 class="dashboard-title">Investment Requests</h1>
-            <p class="dashboard-subtitle">
-                Welcome, {{ farmer.name }}. Review investors interested in your crops.
-            </p>
-        </div>
-        <a href="{% url 'farmer_dashboard' %}" class="opportunity-btn"
-           style="width:auto; margin-top:0; text-decoration:none;">
-            Back to Dashboard
-        </a>
-    </div>
-
+<header class="workflow-nav">
+    <a href="{% url 'home' %}" class="workflow-brand"><span class="workflow-brand-mark"><img src="{% static 'core/images/rain-soil.svg' %}" alt=""></span> SEMPULAM</a>
+    <nav class="workflow-nav-links"><span>Farmer workspace</span><a href="{% url 'farmer_dashboard' %}">Dashboard</a><a href="{% url 'user_logout' %}">Log out</a></nav>
+</header>
+<main class="dashboard-container">
+    <div class="page-intro"><span class="sd-overline">INVESTOR ACTIVITY</span><h1 class="dashboard-title">Investment requests</h1><p class="dashboard-subtitle">Review each offer, understand the requirements, and decide what works for your farm.</p></div>
+    {% if messages %}{% for message in messages %}<div class="sd-message {{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+    <div class="proposal-list request-list">
     {% for item in investment_requests %}
-    <div class="farmer-card">
+        <article class="proposal-card request-card">
+            <div class="proposal-card-head"><div class="profile-avatar">{{ item.investor.name|first|upper }}</div><div class="proposal-title"><h3>{{ item.investor.name }}</h3><p>{{ item.crop.crop_name }} · {{ item.crop.land.location }} · {{ item.created_at|date:"d M Y" }}</p></div><span class="status-pill is-{{ item.status }}">{{ item.get_status_display }}</span></div>
+            <div class="proposal-facts"><div><span>Investment</span><strong>&#8377;{{ item.proposed_investment_amount|default:item.agreed_investment_amount|default:item.investment_amount }}</strong></div><div><span>Investor share</span><strong>{{ item.proposed_investor_share|default:item.agreed_investor_share|default:item.requested_investor_share }}%</strong></div><div><span>Your share</span><strong>{{ item.proposed_farmer_share|default:item.agreed_farmer_share|default:item.requested_farmer_share }}%</strong></div></div>
+            <p class="message-block"><strong>Investor message</strong><br>{{ item.message|default:"No message provided."|linebreaksbr }}</p>
+            <p class="message-block"><strong>Investor requirements</strong><br>{{ item.investor_requirements|default:"No additional requirements."|linebreaksbr }}</p>
 
-        <div class="farmer-header">
-            <div>
-                <h2 class="farmer-name">{{ item.crop.crop_name }}</h2>
-                <p class="farmer-contact">
-                    Investor: {{ item.investor.name }}
-                    &nbsp; | &nbsp;
-                    {{ item.created_at|date:"d M Y, h:i A" }}
-                </p>
-            </div>
-
-            <strong>{{ item.get_status_display }}</strong>
-        </div>
-
-        <h3 class="section-title">Crop Details</h3>
-
-        <div class="land-info">
-            <div class="info-box">
-                <span class="info-label">Location</span>
-                <span class="info-value">{{ item.crop.land.location }}</span>
-            </div>
-            <div class="info-box">
-                <span class="info-label">Cultivation Area</span>
-                <span class="info-value">{{ item.crop.cultivation_area }} acres</span>
-            </div>
-            <div class="info-box">
-                <span class="info-label">Expected Quantity</span>
-                <span class="info-value">{{ item.crop.expected_quantity }}</span>
-            </div>
-            <div class="info-box">
-                <span class="info-label">Expected Harvest</span>
-                <span class="info-value">{{ item.crop.expected_harvest_date }}</span>
-            </div>
-        </div>
-
-        <h3 class="section-title">Investor Message</h3>
-        <p>
-            {% if item.message %}
-                {{ item.message|linebreaksbr }}
+            {% if item.status == "pending" %}
+                <div class="proposal-actions">
+                    <form method="POST" action="{% url 'update_investment_request' item.id 'accept' %}">{% csrf_token %}<button type="submit" class="opportunity-btn">Accept proposal</button></form>
+                    <form method="POST" action="{% url 'update_investment_request' item.id 'reject' %}">{% csrf_token %}<button type="submit" class="opportunity-btn is-danger">Decline</button></form>
+                </div>
+                <details class="proposal-counter"><summary>Make a counter-offer</summary>
+                    <form method="POST" action="{% url 'update_investment_request' item.id 'counter' %}" class="form-fields">
+                        {% csrf_token %}
+                        <label>Investment amount (INR)<input type="number" min="1" step="0.01" name="proposed_investment_amount" value="{{ item.investment_amount }}" required></label>
+                        <label>Investor share (%)<input type="number" min="0" max="100" step="0.01" name="proposed_investor_share" value="{{ item.requested_investor_share }}" required></label>
+                        <label>Your share (%)<input type="number" min="0" max="100" step="0.01" name="proposed_farmer_share" value="{{ item.requested_farmer_share }}" required></label>
+                        <label>Message to investor<textarea name="farmer_response_message" rows="3" placeholder="Explain the terms you would be comfortable with..."></textarea></label>
+                        <button type="submit" class="opportunity-btn">Send counter-offer</button>
+                    </form>
+                </details>
+            {% elif item.status == "negotiating" %}
+                <div class="dashboard-notice">Your counter-offer is waiting for {{ item.investor.name }} to respond.</div>
+            {% elif item.status == "accepted" and item.agreement_confirmed_by_investor and not item.agreement_confirmed_by_farmer %}
+                <div class="dashboard-notice">The investor agreed to your counter-offer. Confirm the final terms to create the agreement.</div>
+                <div class="proposal-actions">
+                    <form method="POST" action="{% url 'update_investment_request' item.id 'accept' %}">{% csrf_token %}<button type="submit" class="opportunity-btn">Confirm these terms</button></form>
+                    <form method="POST" action="{% url 'update_investment_request' item.id 'reject' %}">{% csrf_token %}<button type="submit" class="opportunity-btn is-danger">Decline</button></form>
+                </div>
+            {% elif item.agreement_confirmed_by_farmer and not item.agreement_confirmed_by_investor %}
+                <div class="dashboard-notice">You accepted these terms. The investor's confirmation is still needed.</div>
+            {% elif item.agreement_confirmed_by_farmer and item.agreement_confirmed_by_investor %}
+                <div class="dashboard-notice is-complete">Both parties confirmed. The agreement is ready.</div>
+                <a class="opportunity-btn" href="{% url 'agreement_document' item.id %}">View agreement document</a>
             {% else %}
-                No message was provided.
+                <div class="dashboard-notice is-closed">This proposal was declined.</div>
             {% endif %}
-        </p>
-
-        {% if item.status == "pending" %}
-        <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:22px;">
-
-            <form method="POST"
-                  action="{% url 'update_investment_request' item.id 'accept' %}">
-                {% csrf_token %}
-                <button type="submit" class="opportunity-btn"
-                        style="width:auto; margin-top:0;">
-                    Accept Request
-                </button>
-            </form>
-
-            <form method="POST"
-                  action="{% url 'update_investment_request' item.id 'reject' %}">
-                {% csrf_token %}
-                <button type="submit" class="opportunity-btn"
-                        style="width:auto; margin-top:0; background:#a33b3b;">
-                    Decline Request
-                </button>
-            </form>
-
-        </div>
-        {% elif item.status == "accepted" %}
-            <p class="empty-message">
-                Request accepted. Document submission is the next step.
-            </p>
-        {% else %}
-            <p class="empty-message">
-                This investment request was declined.
-            </p>
-        {% endif %}
-
-    </div>
-
+        </article>
     {% empty %}
-    <div class="farmer-card">
-        <h3>No investment requests yet</h3>
-        <p class="empty-message">
-            When an investor expresses interest in one of your crops,
-            their request will appear here.
-        </p>
-    </div>
+        <div class="empty-state"><span class="empty-state-icon">&#10022;</span><h3>No investment requests yet</h3><p>Investor proposals for your crop plans will appear here.</p></div>
     {% endfor %}
-
-</div>
-
+    </div>
+    <a class="page-back" href="{% url 'farmer_dashboard' %}">&larr; Back to your workspace</a>
+</main>
+    <script src="/static/core/language.js?v=3" defer></script>
 </body>
 </html>
-```

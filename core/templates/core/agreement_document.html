@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sempulam Investment Agreement {{ agreement.id }}</title>
+    <style>
+        :root { --green:#214c38; --deep:#183b2c; --sage:#71876e; --gold:#b18a49; --ink:#29352c; --muted:#758075; --line:#dfe5da; }
+        * { box-sizing:border-box; }
+        body { margin:0; padding:24px 14px 50px; background:#e8ece4; color:var(--ink); font:14px/1.65 "Segoe UI",Arial,sans-serif; }
+        .toolbar { max-width:900px; margin:0 auto 16px; display:flex; justify-content:flex-end; }
+        .toolbar button { padding:11px 17px; border:0; border-radius:7px; background:var(--green); color:white; font-weight:700; cursor:pointer; }
+        .document { position:relative; overflow:hidden; max-width:900px; margin:0 auto; padding:58px 68px 42px; border:1px solid #d4dbd1; background:#fffefa; box-shadow:0 18px 60px rgba(25,54,36,.14); }
+        .document:before { position:absolute; inset:12px; border:1px solid #dfe5d8; content:""; pointer-events:none; }
+        .watermark { position:absolute; z-index:0; right:35px; top:320px; width:310px; height:310px; opacity:.035; }
+        .content { position:relative; z-index:1; }
+        .masthead { display:flex; justify-content:space-between; align-items:center; gap:20px; padding-bottom:23px; border-bottom:2px solid var(--green); }
+        .brand { display:flex; align-items:center; gap:12px; color:var(--green); }
+        .brand svg { width:47px; height:47px; }
+        .brand-name { font:700 20px/1.1 "Segoe UI",Arial,sans-serif; letter-spacing:3px; }
+        .brand-caption { display:block; margin-top:5px; color:#829080; font-size:8px; font-weight:700; letter-spacing:2px; }
+        .doc-meta { text-align:right; }
+        .doc-meta span { display:block; color:var(--muted); font-size:9px; font-weight:700; letter-spacing:1.4px; text-transform:uppercase; }
+        .doc-meta strong { display:block; margin-top:3px; color:var(--green); font:600 17px Georgia,serif; }
+        .eyebrow { margin:31px 0 6px; color:var(--gold); font-size:9px; font-weight:800; letter-spacing:2.2px; text-align:center; text-transform:uppercase; }
+        h1 { margin:0; color:var(--deep); font:500 39px/1.2 Georgia,"Times New Roman",serif; text-align:center; letter-spacing:-.7px; }
+        .intro { max-width:590px; margin:12px auto 24px; color:#707b70; font-size:12px; text-align:center; }
+        .seal-row { display:flex; justify-content:center; margin:17px 0 29px; }
+        .seal { display:block; width:116px; height:116px; filter:drop-shadow(0 4px 3px rgba(25,54,36,.1)); }
+        .section-heading { display:flex; align-items:center; gap:12px; margin:25px 0 10px; color:var(--green); font:600 18px Georgia,"Times New Roman",serif; }
+        .section-heading:after { height:1px; flex:1; background:var(--line); content:""; }
+        table { width:100%; border-collapse:collapse; }
+        .terms { margin:0 0 13px; border:1px solid var(--line); }
+        .terms tr:nth-child(odd) { background:#f8f9f4; }
+        .terms th, .terms td { padding:10px 13px; border-bottom:1px solid #e8ece4; text-align:left; vertical-align:top; }
+        .terms tr:last-child th, .terms tr:last-child td { border-bottom:0; }
+        .terms th { width:36%; color:#748173; font-size:9px; font-weight:750; letter-spacing:.8px; text-transform:uppercase; }
+        .terms td { color:#29382d; font-size:12px; font-weight:600; }
+        .party-contact-grid { display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0; }
+        .party-contact-card { display:flex;align-items:flex-start;gap:13px;padding:14px;border:1px solid var(--line);border-radius:8px;background:#fff;break-inside:avoid; }
+        .party-contact-card img,.party-contact-avatar { display:grid;place-items:center;width:58px;height:58px;flex:0 0 58px;border-radius:50%;object-fit:cover;background:#f3ecd9;color:var(--green);font-weight:800;font-size:21px; }
+        .party-contact-card h3 { margin:2px 0 6px;color:var(--deep);font:600 17px Georgia,serif; }
+        .party-contact-card p { margin:4px 0;color:#536052;font-size:11px;overflow-wrap:anywhere; }
+        .party-contact-card a { color:var(--green); }
+        .party-role { color:var(--gold);font-size:8px;font-weight:800;letter-spacing:1.4px; }
+        .contact-sharing-note { padding:10px 12px;border-left:3px solid var(--gold);background:#faf7ed;color:#697366;font-size:10px; }
+        .highlight-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:14px 0 17px; }
+        .highlight { padding:13px 15px; border:1px solid #dfe7da; border-radius:7px; background:#f5f8f1; }
+        .highlight span { display:block; color:#768575; font-size:8px; font-weight:800; letter-spacing:1px; text-transform:uppercase; }
+        .highlight strong { display:block; margin-top:5px; color:var(--green); font:600 19px Georgia,serif; }
+        .confirm-note { margin:21px 0 0; padding:13px 15px; border-left:3px solid var(--gold); background:#faf7ed; color:#697366; font-size:10px; }
+        .signature-area { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:25px; }
+        .signature-card { min-height:105px; padding:13px 15px; border:1px solid var(--line); background:#fff; }
+        .signature-card .sig-title { color:#7c8879; font-size:8px; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; }
+        .sig-name { margin-top:9px; color:var(--deep); font:italic 25px/1.2 "Segoe Script","Brush Script MT",cursive; }
+        .sig-caption { color:#748074; font-size:9px; }
+        .ceo-card { display:flex; align-items:center; gap:18px; margin-top:17px; padding:13px 16px; border:1px solid #e5dfca; background:linear-gradient(110deg,#fbf8ef,#fffefa 68%); }
+        .ceo-seal { display:grid; place-items:center; width:48px; height:48px; flex:0 0 48px; border:1px solid #b39559; border-radius:50%; color:#9a7740; font:700 8px/1.2 Georgia,serif; text-align:center; letter-spacing:.6px; }
+        .ceo-info { flex:1; }
+        .ceo-label { color:#8d7954; font-size:8px; font-weight:800; letter-spacing:1.3px; text-transform:uppercase; }
+        .ceo-sign { color:#254b36; font:italic 25px/1.2 "Segoe Script","Brush Script MT",cursive; }
+        .ceo-title { color:#718071; font-size:9px; }
+        .issued { color:#899286; font-size:8px; text-align:right; }
+        .footer { display:flex; justify-content:space-between; gap:20px; margin-top:25px; padding-top:12px; border-top:1px solid var(--line); color:#8b9488; font-size:8px; }
+        @media(max-width:650px) { body{padding:0;background:white}.document{padding:35px 25px;border:0;box-shadow:none}.document:before{inset:7px}.masthead{align-items:flex-start}.brand-name{font-size:16px}.doc-meta strong{font-size:13px}.doc-meta span{font-size:7px}h1{font-size:31px}.highlight-grid{grid-template-columns:1fr}.signature-area,.party-contact-grid{grid-template-columns:1fr}.footer{flex-direction:column;gap:4px}.watermark{width:220px;height:220px;right:0} }
+        @media print { @page{size:A4;margin:14mm} body{padding:0;background:white}.toolbar{display:none}.document{max-width:none;margin:0;padding:32px 38px;border:0;box-shadow:none}.document:before{inset:5px}.watermark{opacity:.04}.section-heading,.highlight,.signature-card,.ceo-card,.terms tr{break-inside:avoid} }
+    </style>
+<link rel="stylesheet" href="/static/core/style.css?v=28">
+</head>
+<body>
+<div class="toolbar"><button onclick="window.print()">Print / Save as PDF</button><span>Choose a language below to translate this agreement before saving.</span></div>
+<main class="document">
+    <svg class="watermark" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" fill="none" stroke="#214c38" stroke-width="4"/><path d="M65 54c0 0-13 16-13 24a13 13 0 0 0 26 0c0-8-13-24-13-24Zm35-19c0 0-15 19-15 28a15 15 0 0 0 30 0c0-9-15-28-15-28Zm35 19c0 0-13 16-13 24a13 13 0 0 0 26 0c0-8-13-24-13-24ZM43 119c19-9 38-13 57-13s38 4 57 13m-111 19c17-7 35-11 54-11s37 4 54 11m-96 17c14-5 28-8 42-8s28 3 42 8" fill="none" stroke="#214c38" stroke-width="5" stroke-linecap="round"/></svg>
+    <div class="content">
+        <header class="masthead">
+            <div class="brand">
+                <svg viewBox="0 0 52 52" role="img" aria-label="Sempulam rain and soil emblem"><rect x="1" y="1" width="50" height="50" rx="15" fill="#214c38"/><path d="M14 9c0 0-4 5-4 7a4 4 0 0 0 8 0c0-2-4-7-4-7Zm12-4c0 0-5 6-5 9a5 5 0 0 0 10 0c0-3-5-9-5-9Zm12 4c0 0-4 5-4 7a4 4 0 0 0 8 0c0-2-4-7-4-7ZM8 32c5-3 11-4 18-4s13 1 18 4m-34 7c5-2 10-3 16-3s11 1 16 3" fill="none" stroke="#f1dfad" stroke-width="2.3" stroke-linecap="round"/></svg>
+                <div><div class="brand-name">SEMPULAM</div><span class="brand-caption">GROWING TOGETHER</span></div>
+            </div>
+            <div class="doc-meta"><span>Agreement record</span><strong>No. {{ agreement.id }}</strong><span>{{ agreement.agreement_date|date:"d F Y" }}</span></div>
+        </header>
+
+        <p class="eyebrow">Agricultural investment partnership</p>
+        <h1>Investment Agreement</h1>
+        <p class="intro">A record of the cultivation investment terms reviewed and confirmed by the farmer and investor named below.</p>
+
+        <div class="seal-row" aria-label="Sempulam agreement seal">
+            <svg class="seal" viewBox="0 0 140 140" role="img" aria-label="Sempulam verified agreement seal">
+                <defs><path id="seal-circle" d="M70,70 m-50,0 a50,50 0 1,1 100,0 a50,50 0 1,1 -100,0"/></defs>
+                <circle cx="70" cy="70" r="65" fill="#fbf8ed" stroke="#aa8a4d" stroke-width="2"/>
+                <circle cx="70" cy="70" r="56" fill="none" stroke="#c5ad79" stroke-width="1" stroke-dasharray="2 2"/>
+                <text fill="#876b39" font-size="8" font-family="Georgia,serif" font-weight="bold" letter-spacing="1.4"><textPath href="#seal-circle" startOffset="5%">SEMPULAM · AGREEMENT RECORD ·</textPath></text>
+                <path d="M56 44c0 0-6 7-6 10a6 6 0 0 0 12 0c0-3-6-10-6-10Zm14-7c0 0-7 9-7 13a7 7 0 0 0 14 0c0-4-7-13-7-13Zm14 7c0 0-6 7-6 10a6 6 0 0 0 12 0c0-3-6-10-6-10ZM42 83c9-4 18-6 28-6s19 2 28 6m-54 9c8-3 16-4 26-4s18 1 26 4" fill="none" stroke="#315f43" stroke-width="3" stroke-linecap="round"/>
+                <text x="70" y="104" fill="#876b39" font-size="7" font-family="Arial,sans-serif" font-weight="bold" text-anchor="middle" letter-spacing="1">SEALED RECORD</text>
+                <circle cx="70" cy="70" r="2" fill="#aa8a4d"/>
+            </svg>
+        </div>
+
+        <h2 class="section-heading">The people</h2>
+        <table class="terms">
+            <tr><th>Farmer</th><td>{{ agreement.crop.land.farmer.name }}</td></tr>
+            <tr><th>Investor</th><td>{{ agreement.investor.name }}</td></tr>
+            <tr><th>Crop and variety</th><td>{{ agreement.crop.crop_name }}{% if agreement.crop.variety %} - {{ agreement.crop.variety }}{% endif %}</td></tr>
+            <tr><th>Farm location</th><td>{{ agreement.crop.land.location }}, {{ agreement.crop.land.district }}, {{ agreement.crop.land.state }}</td></tr>
+        </table>
+
+        <h2 class="section-heading">Contact details shared for this agreement</h2>
+        <div class="party-contact-grid">
+            <section class="party-contact-card">
+                {% if agreement.crop.land.farmer.farmer_photo %}<img src="{{ agreement.crop.land.farmer.farmer_photo.url }}" alt="Photo of {{ agreement.crop.land.farmer.name }}">{% else %}<span class="party-contact-avatar">{{ agreement.crop.land.farmer.name|first|upper }}</span>{% endif %}
+                <div><span class="party-role">FARMER</span><h3>{{ agreement.crop.land.farmer.name }}</h3><p><a href="tel:{{ agreement.crop.land.farmer.phone }}">{{ agreement.crop.land.farmer.phone }}</a></p><p><a href="mailto:{{ agreement.crop.land.farmer.email }}">{{ agreement.crop.land.farmer.email }}</a></p><p>{{ agreement.crop.land.farmer.address|linebreaksbr }}</p></div>
+            </section>
+            <section class="party-contact-card">
+                {% if agreement.investor.investor_photo %}<img src="{{ agreement.investor.investor_photo.url }}" alt="Photo of {{ agreement.investor.name }}">{% else %}<span class="party-contact-avatar">{{ agreement.investor.name|first|upper }}</span>{% endif %}
+                <div><span class="party-role">INVESTOR</span><h3>{{ agreement.investor.name }}</h3><p><a href="tel:{{ agreement.investor.phone }}">{{ agreement.investor.phone }}</a></p><p><a href="mailto:{{ agreement.investor.email }}">{{ agreement.investor.email }}</a></p><p>{{ agreement.investor.address|linebreaksbr }}</p></div>
+            </section>
+        </div>
+        <p class="contact-sharing-note">These contact details are shown to the farmer and investor because both parties confirmed this agreement. Land ownership documents and identity documents are not included.</p>
+
+        <h2 class="section-heading">Crop and land details</h2>
+        <table class="terms">
+            <tr><th>Crop and variety</th><td>{{ agreement.crop.crop_name }}{% if agreement.crop.variety %} - {{ agreement.crop.variety }}{% endif %}</td></tr>
+            <tr><th>Cultivated area</th><td>{{ agreement.crop.cultivation_area }} acres</td></tr>
+            <tr><th>Registered land area</th><td>{{ agreement.crop.land.area_acres }} acres</td></tr>
+            <tr><th>Soil type</th><td>{{ agreement.crop.land.soil_type }}</td></tr>
+            <tr><th>Farm location</th><td>{{ agreement.crop.land.location }}, {{ agreement.crop.land.district }}, {{ agreement.crop.land.state }}</td></tr>
+            <tr><th>Expected harvest</th><td>{{ agreement.crop.expected_quantity }} quintals by {{ agreement.crop.expected_harvest_date|date:"d F Y" }}</td></tr>
+        </table>
+
+        <h2 class="section-heading">The agreed terms</h2>
+        <div class="highlight-grid">
+            <div class="highlight"><span>Investment amount</span><strong>INR {{ agreement.agreed_investment_amount }}</strong></div>
+            <div class="highlight"><span>Investor share</span><strong>{{ agreement.agreed_investor_share }}%</strong></div>
+            <div class="highlight"><span>Farmer share</span><strong>{{ agreement.agreed_farmer_share }}%</strong></div>
+        </div>
+        <table class="terms">
+            <tr><th>Cultivation period</th><td>{{ agreement.crop.cultivation_duration_months }} months</td></tr>
+            <tr><th>Expected harvest</th><td>{{ agreement.crop.expected_harvest_date|date:"d F Y" }}</td></tr>
+            <tr><th>Investor requirements</th><td>{{ agreement.investor_requirements|default:"None specified."|linebreaksbr }}</td></tr>
+        </table>
+
+        <p class="confirm-note">The farmer and investor have each confirmed these terms through their Sempulam accounts. This agreement record reflects the final terms stored for this partnership.</p>
+        <div class="signature-area">
+            <div class="signature-card"><div class="sig-title">Farmer · electronic confirmation</div><div class="sig-name">{{ agreement.crop.land.farmer.name }}</div><div class="sig-caption">Confirmed in Sempulam</div></div>
+            <div class="signature-card"><div class="sig-title">Investor · electronic confirmation</div><div class="sig-name">{{ agreement.investor.name }}</div><div class="sig-caption">Confirmed in Sempulam</div></div>
+        </div>
+        <div class="ceo-card">
+            <div class="ceo-seal">SEMPULAM<br>ISSUED</div>
+            <div class="ceo-info"><div class="ceo-label">Company issuer</div><div class="ceo-sign">Sreedhar</div><div class="ceo-title">Sreedhar · Chief Executive Officer, Sempulam</div></div>
+            <div class="issued">AGREEMENT<br>{{ agreement.id }}<br>{{ agreement.agreement_date|date:"d M Y" }}</div>
+        </div>
+        <footer class="footer"><span>SEMPULAM · AGRICULTURAL PARTNERSHIPS</span><span>Agreement {{ agreement.id }} · Issued {{ agreement.agreement_date|date:"d F Y" }}</span></footer>
+    </div>
+</main>
+    <script src="/static/core/language.js?v=3" defer></script>
+</body>
+</html>

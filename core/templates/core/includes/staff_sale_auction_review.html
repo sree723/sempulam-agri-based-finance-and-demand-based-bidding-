@@ -1,0 +1,13 @@
+<section class="dashboard-section">
+    <div class="section-head"><div><span class="sd-overline">SELLER AUCTION MODERATION</span><h2>Crop auctions to review</h2><p>Check crop, quantity, seller, starting price, and scheduled window before publishing.</p></div></div>
+    <div class="staff-review-list">
+    {% for item in pending_sale_auctions %}
+        <article class="staff-review-card">
+            <header class="staff-review-head"><div><span class="sd-overline">{{ item.seller_farmer.name }}{% if item.seller_investor %} + {{ item.seller_investor.name }}{% endif %}</span><h3>{{ item.crop.crop_name }}{% if item.crop.variety %} · {{ item.crop.variety }}{% endif %}</h3><p>{{ item.crop.land.location }}, {{ item.crop.land.district }}, {{ item.crop.land.state }}</p></div><span class="status-pill">WAITING FOR REVIEW</span></header>
+            <div class="proposal-facts"><div><span>Quantity</span><strong>{{ item.quantity_kg|floatformat:0 }} kg</strong></div><div><span>Starting price</span><strong>INR {{ item.starting_price_per_kg }}/kg</strong></div><div><span>Minimum increase</span><strong>INR {{ item.minimum_increment_per_kg }}/kg</strong></div><div><span>Delivery by</span><strong>{{ item.delivery_date|date:"d M Y" }}</strong></div></div>
+            <p class="staff-review-contact">Auction: {{ item.bidding_start|date:"d M Y, g:i A" }}–{{ item.bidding_deadline|date:"d M Y, g:i A" }} IST · Farmer: {{ item.seller_farmer.phone }}{% if item.seller_investor %} · Investor: {{ item.seller_investor.phone }}{% endif %}</p>
+            <div class="staff-review-actions"><form method="POST" action="{% url 'review_seller_auction' item.id 'approve' %}">{% csrf_token %}<button type="submit" class="opportunity-btn">Approve and publish auction</button></form><form method="POST" action="{% url 'review_seller_auction' item.id 'reject' %}">{% csrf_token %}<button type="submit" class="opportunity-btn is-danger">Reject listing</button></form></div>
+        </article>
+    {% empty %}<div class="empty-state"><h3>No crop auctions waiting for review</h3><p>New seller listings will appear here.</p></div>{% endfor %}
+    </div>
+</section>
