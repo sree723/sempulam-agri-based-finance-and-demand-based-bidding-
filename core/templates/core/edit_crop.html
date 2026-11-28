@@ -1,0 +1,32 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit {{ crop.crop_name }} plan | Sempulam</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=31">
+</head>
+<body>
+<main class="form-page">
+    <section class="form-container form-card">
+        <header class="form-header">
+            <a class="form-brand" href="{% url 'farmer_dashboard' %}">SEMPULAM</a>
+            <div class="step-indicator">FARMER WORKSPACE</div>
+            <h1>Edit crop plan</h1>
+            <p>Correct the details for <strong>{{ crop.crop_name }}{% if crop.variety %} · {{ crop.variety }}{% endif %}</strong> on {{ land.location }}.</p>
+        </header>
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-fields">{{ form.as_p }}</div>
+            <section class="harvest-price-preview" data-harvest-price-preview data-state="{{ land.state }}" data-url="{% url 'crop_price_forecast' %}" aria-live="polite" hidden>Enter a crop name and cultivation period to see its expected harvest month and price range.</section>
+            <button type="submit" class="form-submit">Save crop plan changes</button>
+        </form>
+        <footer class="form-footer"><a href="{% url 'farmer_dashboard' %}">Return to your workspace</a></footer>
+    </section>
+</main>
+<script src="{% static 'core/crop_harvest_forecast.js' %}?v=2" defer></script>
+<script src="{% static 'core/urgent_funding.js' %}?v=1" defer></script>
+<script src="{% static 'core/language.js' %}?v=3" defer></script>
+</body>
+</html>

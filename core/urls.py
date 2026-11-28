@@ -4,6 +4,7 @@ from . import views
 urlpatterns = [
     path("", views.home, name="home"),
     path("api/price-forecast-trend/", views.crop_price_forecast_trend, name="crop_price_forecast_trend"),
+    path("api/price-forecast/", views.crop_price_forecast, name="crop_price_forecast"),
     path("api/auctions/live/", views.live_auction_updates, name="live_auction_updates"),
     path("api/auction/<str:auction_kind>/<int:auction_id>/voice-turn/", views.auction_voice_turn, name="auction_voice_turn"),
     path("notifications/<int:notification_id>/read/", views.mark_notification_read, name="mark_notification_read"),
@@ -79,6 +80,11 @@ path(
     "add-crop/<int:land_id>/",
     views.add_crop,
     name="add_crop"
+),
+path(
+    "farmer/crop/<int:crop_id>/edit/",
+    views.edit_crop,
+    name="edit_crop"
 ),
 path(
     "register/crop/<int:land_id>/",

@@ -119,6 +119,9 @@ class Crop(models.Model):
         decimal_places=2,
         default=0
     )
+    urgent_funding = models.BooleanField(default=False)
+    funding_needed_by = models.DateField(null=True, blank=True)
+    urgent_funding_reason = models.TextField(blank=True)
     farmer_profit_share = models.DecimalField(
         max_digits=5,
         decimal_places=2,

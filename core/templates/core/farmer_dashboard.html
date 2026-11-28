@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Farmer workspace | Sempulam</title>
-    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=29">
+    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=32">
 </head>
 <body>
 <header class="workflow-nav">
@@ -80,7 +80,7 @@
                     <a class="outline-link" href="{% url 'update_land_tenure' land.id %}">Update land type or proof</a>
                     <div class="crop-list-heading"><strong>Crops on this land</strong><span>{{ land.crops.count }}</span></div>
                     {% for crop in land.crops.all %}
-                    <div class="farm-crop"><div><strong>{{ crop.crop_name }}</strong><small>{{ crop.cultivation_area }} acres · Harvest {{ crop.expected_harvest_date|date:"d M Y" }}</small>{% if crop.price_forecast %}<small>Rough forecast {{ crop.price_forecast.min_price|floatformat:0 }}–{{ crop.price_forecast.max_price|floatformat:0 }} INR/quintal · Gross sales {{ crop.gross_sales_estimate.min_total|floatformat:0 }}–{{ crop.gross_sales_estimate.max_total|floatformat:0 }} INR</small><small>Average test error: INR {{ crop.price_forecast.mae_min|floatformat:0 }}–{{ crop.price_forecast.mae_max|floatformat:0 }}/quintal · history through {{ crop.price_forecast.model_date_range.1 }}</small>{% endif %}</div><a href="{% url 'investment_opportunity' crop.id %}">View &rarr;</a></div>
+                    <div class="farm-crop"><div><strong>{{ crop.crop_name }}{% if crop.urgent_funding %} · Urgent funding{% endif %}</strong><small>{{ crop.cultivation_area }} acres · Harvest {{ crop.expected_harvest_date|date:"d M Y" }}</small>{% if crop.urgent_funding %}<small>Funding needed by {{ crop.funding_needed_by|date:"d M Y" }}</small>{% endif %}{% if crop.price_forecast %}<small>Rough forecast {{ crop.price_forecast.min_price|floatformat:0 }}–{{ crop.price_forecast.max_price|floatformat:0 }} INR/quintal · Gross sales {{ crop.gross_sales_estimate.min_total|floatformat:0 }}–{{ crop.gross_sales_estimate.max_total|floatformat:0 }} INR</small><small>Average test error: INR {{ crop.price_forecast.mae_min|floatformat:0 }}–{{ crop.price_forecast.mae_max|floatformat:0 }}/quintal · history through {{ crop.price_forecast.model_date_range.1 }}</small>{% endif %}</div><div class="farm-crop-actions"><a href="{% url 'investment_opportunity' crop.id %}">View &rarr;</a><a href="{% url 'edit_crop' crop.id %}">Edit plan</a></div></div>
                     {% empty %}<p class="muted-note">No crops registered here yet.</p>{% endfor %}
                     <a href="{% url 'add_crop' land.id %}" class="outline-link">Add a crop</a>
                 </div>

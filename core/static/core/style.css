@@ -3372,6 +3372,25 @@ body { background-color:#f3ecda; background-image:radial-gradient(rgba(127,91,43
 .seller-auction-bid strong { color:#293d2e; overflow-wrap:anywhere; }
 .seller-auction-bid small { color:#768071; font-size:12px; }
 .seller-auction-side { display:grid; gap:14px; min-width:0; }
+.seller-auction-bid-form { display:grid; gap:12px; align-content:start; padding:22px; border:1px solid #e4d7bd; border-radius:16px; background:#fffdf7; box-shadow:0 12px 32px rgba(60,48,31,.07); }
+.seller-auction-bid-form-prominent { width:100%; margin:18px 0; border:2px solid #b78b46; }
+.seller-auction-bid-form-prominent input[data-auction-bid-input] { display:block !important; width:100%; min-height:58px; padding:12px 14px; border:2px solid #9b7944; border-radius:9px; background:#fff; color:#17291f; font-size:20px; }
+.seller-auction-bid-form > .sd-overline,
+.seller-auction-bid-form > h2,
+.seller-auction-bid-form > p,
+.seller-auction-bid-form > button { display:block; visibility:visible; opacity:1; }
+.seller-auction-bid-form > .sd-overline,
+.seller-auction-bid-form > h2,
+.seller-auction-bid-form > p,
+.seller-auction-bid-form > label,
+.seller-auction-bid-form > button { display:block !important; visibility:visible !important; opacity:1 !important; }
+.seller-auction-bid-form > label { color:#26382d !important; }
+.seller-auction-bid-form > button[type="submit"] { min-height:48px; padding:12px 18px; background:#28543c !important; color:#fff !important; font-size:16px; font-weight:800; }
+.seller-auction-bid-form-prominent > button[type="submit"] { width:100%; min-height:54px; }
+.auction-microphone-permission-button { min-height:40px; padding:8px 12px; border:1px solid #b78b46; border-radius:8px; background:#fff7e7; color:#49351f; font-weight:750; cursor:pointer; }
+.auction-microphone-permission-button:disabled { cursor:default; opacity:.75; }
+.seller-auction-bid-form > h2 { margin:6px 0 8px; color:#293d2e; font:600 25px/1.2 Georgia,"Nirmala UI","Latha",serif; }
+.seller-auction-bid-form > label { display:grid; gap:8px; color:#4d5e50; font-size:14px; font-weight:700; }
 .seller-auction-bid-form label { display:grid; gap:8px; color:#4d5e50; font-size:13px; font-weight:700; }
 .seller-auction-bid-form input { width:100%; min-width:0; min-height:48px; padding:10px 12px; border:1px solid #cfc6b2; border-radius:8px; background:white; color:#26382d; font-size:16px; }
 .seller-auction-quick-bids { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:13px 0; }
@@ -3455,3 +3474,74 @@ body { background-color:#f3ecda; background-image:radial-gradient(rgba(127,91,43
     cursor: not-allowed;
     opacity: 0.52;
 }
+.harvest-price-preview {
+    margin: 1rem 0 1.25rem;
+    padding: 1rem 1.15rem;
+    border: 1px solid #dbc89d;
+    border-left: 4px solid #b46a35;
+    border-radius: 12px;
+    background: #fffaf0;
+    color: #34483b;
+}
+
+.harvest-price-preview strong {
+    display: block;
+    font-size: 1rem;
+}
+
+.harvest-price-preview p {
+    margin: 0.35rem 0;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.harvest-price-preview small {
+    display: block;
+    line-height: 1.5;
+}
+
+.harvest-price-use {
+    margin-top: 0.8rem;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid #567253;
+    border-radius: 8px;
+    background: #f4f6ec;
+    color: #34483b;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.farm-crop-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.35rem;
+    flex: 0 0 auto;
+}
+
+.urgent-funding-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.28rem 0.55rem;
+    border: 1px solid #e4a58f;
+    border-radius: 999px;
+    background: #fff1eb;
+    color: #8f3f2c;
+    font-size: 0.75rem;
+    font-weight: 750;
+}
+
+.urgent-funding-copy,
+.urgent-funding-notice {
+    padding: 0.8rem 1rem;
+    border-left: 4px solid #b65336;
+    border-radius: 8px;
+    background: #fff5ed;
+    color: #654235;
+}
+
+.urgent-funding-notice { margin: 1rem 0; }
+.urgent-funding-notice p { margin: 0.35rem 0; }
+.urgent-funding-notice small { line-height: 1.5; }
+

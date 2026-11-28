@@ -15,7 +15,8 @@
         const base = Number(minimum);
         const step = Number(increment);
         input.min = base.toFixed(2);
-        if (!input.value || Number(input.value) < base) input.value = base.toFixed(2);
+        input.dataset.minimumNext = base.toFixed(2);
+        if (input.value && Number(input.value) < base) input.value = "";
         if (minimumText) minimumText.textContent = money(base);
         const signature = String(base) + ":" + String(step);
         if (container.dataset.signature === signature) return;
@@ -34,6 +35,22 @@
             });
             container.append(button);
         });
+        const form = input.closest("form");
+        if (form && !form.dataset.manualBidValidationReady) {
+            form.dataset.manualBidValidationReady = "true";
+            input.addEventListener("input", () => input.setCustomValidity(""));
+            form.addEventListener("submit", (event) => {
+                const amount = Number(input.value);
+                const currentMinimum = Number(input.dataset.minimumNext || input.min);
+                if (!Number.isFinite(amount) || amount < currentMinimum) {
+                    event.preventDefault();
+                    input.setCustomValidity(`Enter a bid of at least INR ${money(currentMinimum)}/kg.`);
+                    input.reportValidity();
+                } else {
+                    input.setCustomValidity("");
+                }
+            });
+        }
     }
 
     function render(payload) {

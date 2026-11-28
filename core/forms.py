@@ -2,6 +2,7 @@ from django import forms
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from pathlib import Path
+from django.utils import timezone
 from .models import (
     Farmer, Land, Crop, Investor, BuyerProfile, BuyerRequirement, CropBid,
     CropSaleAuction,
@@ -158,6 +159,9 @@ class CropForm(forms.ModelForm):
             "expected_harvest_date",
             "expected_selling_price",
             "investment_required",
+            "urgent_funding",
+            "funding_needed_by",
+            "urgent_funding_reason",
             "cultivation_duration_months",
             "farmer_profit_share",
             "investor_profit_share",
@@ -168,14 +172,25 @@ class CropForm(forms.ModelForm):
             "expected_harvest_date": forms.DateInput(
                 attrs={"type": "date"}
             ),
+            "funding_needed_by": forms.DateInput(attrs={"type": "date"}),
         }
         labels = {
             "cultivation_area": "Cultivation area (acres)",
             "expected_quantity": "Expected harvest quantity (quintals)",
+            "expected_selling_price": "Expected selling price (INR per quintal)",
+            "urgent_funding": "I need this investment urgently",
+            "funding_needed_by": "Date funding is needed",
+            "urgent_funding_reason": "Why is funding needed by this date?",
         }
 
         help_texts = {
             "expected_quantity": "Enter your estimated harvest. 1 quintal = 100 kg; this is used to estimate gross sales.",
+            "cultivation_duration_months": "Used to estimate the harvest month from today. You can adjust the expected harvest date below.",
+            "expected_harvest_date": "The price forecast below uses this harvest month and year.",
+            "expected_selling_price": "Your planning price per quintal. The forecast range appears here once you enter a crop and harvest date.",
+            "urgent_funding": "Optional. Mark the plan urgent if the funds are time-sensitive. Investors will see the deadline and reason.",
+            "funding_needed_by": "Choose a future date by which you need the funds.",
+            "urgent_funding_reason": "Explain the urgent need so investors can assess it. Do not include private bank or identity details.",
         }
 
     def clean(self):
@@ -190,6 +205,25 @@ class CropForm(forms.ModelForm):
             raise forms.ValidationError(
                 "Farmer and investor profit shares must total 100%."
             )
+        if cleaned.get("urgent_funding"):
+            if not cleaned.get("investment_required") or cleaned["investment_required"] <= 0:
+                self.add_error("investment_required", "Enter the amount you urgently need.")
+            deadline = cleaned.get("funding_needed_by")
+            if not deadline:
+                self.add_error("funding_needed_by", "Choose the date by which you need the funds.")
+            elif deadline <= timezone.localdate():
+                self.add_error("funding_needed_by", "Choose a future funding deadline.")
+            if not cleaned.get("urgent_funding_reason"):
+                self.add_error("urgent_funding_reason", "Explain why the funding is time-sensitive.")
+            if (
+                farmer_share is not None
+                and investor_share is not None
+                and investor_share <= farmer_share
+            ):
+                self.add_error(
+                    "investor_profit_share",
+                    "For an urgent funding offer, the proposed investor profit share must be higher than the farmer share.",
+                )
         return cleaned
 
 

@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Investor workspace | Sempulam</title>
-    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=29">
+    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=32">
 </head>
 <body>
 <header class="workflow-nav">
@@ -78,10 +78,11 @@
         <div class="opportunity-grid">
         {% for crop in crops %}
             <article class="opportunity-card">
-                <div class="opportunity-card-top"><span class="crop-monogram">{{ crop.crop_name|first|upper }}</span><span class="opportunity-tag">{{ crop.cultivation_duration_months }} month plan</span></div>
+                <div class="opportunity-card-top"><span class="crop-monogram">{{ crop.crop_name|first|upper }}</span><span class="opportunity-tag">{{ crop.cultivation_duration_months }} month plan</span>{% if crop.urgent_funding %}<span class="urgent-funding-badge">Urgent funding</span>{% endif %}</div>
                 <h3>{{ crop.crop_name }}</h3>
                 <p class="opportunity-byline">{{ crop.land.farmer.name }} · {{ crop.land.location }}, {{ crop.land.district }}</p>
                 <div class="opportunity-card-facts"><div><span>Funding requested</span><strong>&#8377;{{ crop.investment_required }}</strong></div><div><span>Investor share</span><strong>{{ crop.investor_profit_share }}%</strong></div></div>
+                {% if crop.urgent_funding %}<p class="urgent-funding-copy">Needs funding by {{ crop.funding_needed_by|date:"d M Y" }}. {{ crop.urgent_funding_reason|truncatewords:18 }}</p>{% endif %}
                 {% if crop.price_forecast %}<div class="opportunity-card-facts"><div><span>Rough harvest price range</span><strong>&#8377;{{ crop.price_forecast.min_price|floatformat:0 }}–&#8377;{{ crop.price_forecast.max_price|floatformat:0 }}/quintal</strong></div><div><span>Estimated gross sales</span><strong>&#8377;{{ crop.gross_sales_estimate.min_total|floatformat:0 }}–&#8377;{{ crop.gross_sales_estimate.max_total|floatformat:0 }}</strong></div></div><p class="opportunity-description">Recent test error: about INR {{ crop.price_forecast.mae_min|floatformat:0 }}–{{ crop.price_forecast.mae_max|floatformat:0 }}/quintal. Historical prices through {{ crop.price_forecast.model_date_range.1 }}. Not a profit or guaranteed return.</p>{% endif %}
                 <p class="opportunity-description">{{ crop.investment_description|default:"Support this farmer's cultivation plan and review the full details before you propose."|truncatewords:20 }}</p>
                 <a href="{% url 'investment_opportunity' crop.id %}" class="opportunity-btn">Explore opportunity <span>&rarr;</span></a>

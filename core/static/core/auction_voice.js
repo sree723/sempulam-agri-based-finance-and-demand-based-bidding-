@@ -1,6 +1,6 @@
 (() => {
     const controls = [...document.querySelectorAll("[data-auction-audio-control]")];
-    if (!controls.length) return;
+
 
     const supported = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
     let enabled = false;
@@ -112,7 +112,7 @@
         const status = document.createElement("span");
         status.className = "auction-voice-bid-status";
         status.setAttribute("aria-live", "polite");
-        status.textContent = "Say an amount, for example: six thousand two hundred.";
+        status.textContent = "Tap Speak and say the bid amount. You can also type it.";
         row.append(button, status);
         const label = input.closest("label");
         if (label) label.insertAdjacentElement("afterend", row);
@@ -129,13 +129,17 @@
                 recognition.stop();
                 return;
             }
+            if (!window.isSecureContext) {
+                status.textContent = "Voice input needs a secure connection (HTTPS or localhost). You can type your bid instead.";
+                return;
+            }
             const form = input.closest("form");
             const beginListening = () => {
                 try {
                     recognized = false;
                     recognition.start();
                 } catch (_error) {
-                    status.textContent = "Microphone is busy. Try again in a moment.";
+                    status.textContent = "Could not start listening. Check this site's microphone permission and try again, or type your bid.";
                     if (form?.dataset.voiceTurnUrl) requestTurn(form, "release").then(refreshTurnStates).catch(() => {});
                 }
             };
@@ -155,7 +159,7 @@
         recognition.onstart = () => {
             listening = true;
             button.textContent = "Stop listening";
-            status.textContent = "Listening. Say your bid amount.";
+            status.textContent = "Listening. Say the amount clearly, for example: two hundred and fifty.";
             status.dataset.listening = "true";
             const form = input.closest("form");
             if (form?.dataset.voiceTurnUrl) {
@@ -176,9 +180,15 @@
             recognized = true;
         };
         recognition.onerror = (event) => {
-            status.textContent = event.error === "not-allowed"
-                ? "Allow microphone access in your browser to speak a bid."
-                : "Voice input stopped. You can enter the bid amount by typing.";
+            const messages = {
+                "not-allowed": "Microphone access is blocked. Allow it in your browser's site settings, then try again.",
+                "service-not-allowed": "Browser speech recognition is unavailable. You can type your bid.",
+                "audio-capture": "No working microphone was found. Check your device or type your bid.",
+                "no-speech": "No speech was detected. Tap Speak and try again in a quieter place.",
+                "network": "Speech recognition needs an internet connection. Check your connection or type your bid.",
+                "language-not-supported": "English (India) speech recognition is unavailable in this browser. You can type your bid."
+            };
+            status.textContent = messages[event.error] || "Voice input stopped. Check microphone permission or type your bid.";
         };
         recognition.onend = () => {
             listening = false;

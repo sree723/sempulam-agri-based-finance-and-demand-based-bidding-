@@ -1,6 +1,6 @@
 
 from decimal import Decimal, InvalidOperation
-from datetime import timedelta
+from datetime import date, timedelta
 from functools import wraps
 import json
 import mimetypes
@@ -350,6 +350,23 @@ def crop_price_forecast_trend(request):
     if not trend:
         return JsonResponse({"available": False}, status=404)
     return JsonResponse({"available": True, **trend})
+
+
+@require_GET
+def crop_price_forecast(request):
+    crop = request.GET.get("crop", "").strip()
+    state = request.GET.get("state", "").strip()
+    harvest_date = request.GET.get("harvest_date", "").strip()
+    if not crop or len(crop) > 100 or not state or len(state) > 100:
+        return JsonResponse({"available": False, "message": "Enter a crop name to see its forecast."}, status=400)
+    try:
+        harvest_date = date.fromisoformat(harvest_date)
+    except (TypeError, ValueError):
+        return JsonResponse({"available": False, "message": "Choose an expected harvest date."}, status=400)
+    forecast = get_price_forecast(crop, harvest_date, state)
+    if not forecast:
+        return JsonResponse({"available": False, "message": "A forecast is not available for this crop in the trained model."}, status=404)
+    return JsonResponse({"available": True, **forecast})
 
 
 @require_GET
@@ -959,6 +976,49 @@ def add_crop(request, land_id):
         request,
         "core/add_crop.html",
         {"form": form, "land": land},
+    )
+
+
+@login_required(login_url="farmer_login")
+def edit_crop(request, crop_id):
+    farmer = get_farmer_or_none(request.user)
+    if farmer is None:
+        return redirect("farmer_login")
+
+    crop = get_object_or_404(
+        Crop.objects.select_related("land"), id=crop_id, land__farmer=farmer
+    )
+    has_investment_activity = InvestmentRequest.objects.filter(
+        crop=crop, status__in=["pending", "negotiating", "accepted"]
+    ).exists()
+    has_sale_activity = (
+        CropBid.objects.filter(
+            crop=crop, status__in=["awaiting_farmer", "pending", "accepted"]
+        ).exists()
+        or CropSaleAuction.objects.filter(
+            crop=crop, status__in=["awaiting_farmer", "review", "open", "awarded"]
+        ).exists()
+    )
+    if has_investment_activity or has_sale_activity:
+        messages.error(
+            request,
+            "This crop plan cannot be edited while an investor proposal or active/completed sale is linked to it. Finish or close that activity first.",
+        )
+        return redirect("farmer_dashboard")
+
+    if request.method == "POST":
+        form = CropForm(request.POST, instance=crop)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Your crop plan was updated.")
+            return redirect("farmer_dashboard")
+    else:
+        form = CropForm(instance=crop)
+
+    return render(
+        request,
+        "core/edit_crop.html",
+        {"form": form, "land": crop.land, "crop": crop},
     )
 
 

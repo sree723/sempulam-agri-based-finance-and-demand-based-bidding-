@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ crop.crop_name }} opportunity | Sempulam</title>
-    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=28">
+    <link rel="stylesheet" href="{% static 'core/style.css' %}?v=32">
 </head>
 <body>
 <header class="workflow-nav">
@@ -20,12 +20,14 @@
         <header class="crop-opportunity-hero"><div><span class="sd-eyebrow">FARMER CROP PLAN</span><h1>{{ crop.crop_name }}{% if crop.variety %} · {{ crop.variety }}{% endif %}</h1><p>Shared by {{ crop.land.farmer.name }} · {{ crop.land.location }}, {{ crop.land.district }}</p></div></header>
         <div class="crop-opportunity-body">
             <h2 class="section-title">The opportunity</h2>
+            {% if crop.urgent_funding %}<aside class="urgent-funding-notice"><strong>Urgent funding requested</strong><p>Farmer needs INR {{ crop.investment_required }} by {{ crop.funding_needed_by|date:"d M Y" }}.</p><p>{{ crop.urgent_funding_reason|linebreaksbr }}</p><small>The proposed investor share is higher than the farmer share for this urgent request. All terms remain proposals until both parties agree. Returns are not guaranteed.</small></aside>{% endif %}
             {% if crop.investment_description %}<p class="opportunity-message">{{ crop.investment_description|linebreaksbr }}</p>{% else %}<p class="opportunity-message">Support this farmer's cultivation plan and discuss a partnership that works for both sides.</p>{% endif %}
             <div class="opportunity-details">
                 <div class="info-box"><span class="info-label">Funding needed</span><span class="info-value">INR {{ crop.investment_required }}</span></div>
                 <div class="info-box"><span class="info-label">Cultivation period</span><span class="info-value">{{ crop.cultivation_duration_months }} months</span></div>
                 <div class="info-box"><span class="info-label">Farmer's proposed share</span><span class="info-value">{{ crop.farmer_profit_share }}%</span></div>
                 <div class="info-box"><span class="info-label">Investor's proposed share</span><span class="info-value">{{ crop.investor_profit_share }}%</span></div>
+                {% if crop.urgent_funding %}<div class="info-box"><span class="info-label">Urgent funding needed by</span><span class="info-value">{{ crop.funding_needed_by|date:"d M Y" }}</span></div>{% endif %}
                 <div class="info-box"><span class="info-label">Cultivation area</span><span class="info-value">{{ crop.cultivation_area }} acres</span></div>
                 <div class="info-box"><span class="info-label">Expected harvest</span><span class="info-value">{{ crop.expected_harvest_date|date:"d M Y" }}</span></div>
                 <div class="info-box"><span class="info-label">Expected quantity</span><span class="info-value">{{ crop.expected_quantity }}</span></div>
